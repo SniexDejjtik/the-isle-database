@@ -4,7 +4,7 @@
   const $ = (s, el = document) => el.querySelector(s);
   const app = $('#app');
   const cache = {};
-  const DATA_V = '202612231916'; // bumped on every update so browsers don't show old data
+  const DATA_V = '202612231928'; // bumped on every update so browsers don't show old data
   const load = (f) => cache[f] || (cache[f] = fetch('data/' + f + '?v=' + DATA_V).then(r => {
     if (!r.ok) throw new Error(f + ' ' + r.status);
     return r.json();
@@ -369,7 +369,7 @@
         <a href="#/page/mutations"><b>Mutations</b><span>All 41 mutations with every entomb level.</span></a>
         <a href="#/page/special"><b>Hidden &amp; unused</b><span>Unreleased species, disabled systems, server tests.</span></a>
       </div>
-      <p class="note" style="margin-top:18px">Tap a card to open the full page. The arrow turns the card over to show the stats.</p>
+      <p class="note" style="margin-top:18px">Tap a card to open the full page. The arrow (or a right click on a computer) turns the card over to show the stats.</p>
       ${dietSections(d.species.filter(s => s.playable))}`;
     });
   }
