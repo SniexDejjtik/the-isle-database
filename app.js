@@ -32,7 +32,7 @@
     cpackP.then(m => { const k = m.f[n]; fullP[k] = fullP[k] || fetch(`data/concept-full-${k}.json?v=` + DATA_V).then(r => r.json()); return fullP[k]; })
       .then(f => { const big = document.querySelector('.lbox img'); if (big && f[n]) big.src = f[n]; });
   });
-  const DATA_V = '202612232032'; // bumped on every update so browsers don't show old data
+  const DATA_V = '202612232037'; // bumped on every update so browsers don't show old data
   const load = (f) => cache[f] || (cache[f] = fetch('data/' + f + '?v=' + DATA_V).then(r => {
     if (!r.ok) throw new Error(f + ' ' + r.status);
     return r.json();
@@ -610,7 +610,7 @@
           </div></div>`;
       if (hasGraphs) h += `<h2>Stats at this growth</h2><div class="panel statpanel"><div class="gstats" id="gstats"></div></div>`;
       h += simpleView(s, gs);
-      const CONCEPT = new Set('allosaurus baryonyx beipiaosaurus carnotaurus ceratosaurus compsognathus deinosuchus diabloceratops dilophosaurus gallimimus kentrosaurus maiasaura pachycephalosaurus pteranodon pterodactylus stegosaurus tenontosaurus triceratops tyrannosaurus'.split(' '));
+      const CONCEPT = new Set('herrerasaurus omniraptor hypsilophodon allosaurus baryonyx beipiaosaurus carnotaurus ceratosaurus compsognathus deinosuchus diabloceratops dilophosaurus gallimimus kentrosaurus maiasaura pachycephalosaurus pteranodon pterodactylus stegosaurus tenontosaurus triceratops tyrannosaurus'.split(' '));
       const CEXTRA = { maiasaura: ['compsognathus'] };
       if (CONCEPT.has(s.id)) { const src = `img/concept/${s.id}.webp`; h += `<h2>Concept art</h2><figure class="concept"><a href="${src}" data-lbox><img src="${CPACK ? '' : `img/concept/t/${s.id}.webp`}" data-concept="${s.id}" alt="${esc(s.name)} concept art" loading="lazy"></a><figcaption>Official concept art by Dondi. © Afterthought. Click to see it bigger. More on the <a href="#/page/concept">Concept art</a> page.</figcaption></figure>`; (CEXTRA[s.id] || []).forEach(n => { h += `<figure class="concept"><a href="img/concept/${n}.webp" data-lbox><img src="${CPACK ? '' : `img/concept/t/${n}.webp`}" data-concept="${n}" alt="${esc(s.name)} concept art" loading="lazy"></a></figure>`; }); }
       h += `<div class="adv-only">`;
