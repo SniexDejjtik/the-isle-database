@@ -59,7 +59,7 @@
     if (!n) { lightbox(a.getAttribute('href'), im.alt); return; }
     openConcept(n, im.alt, CPACK ? im.src : null);
   });
-  const DATA_V = '202612240047'; // bumped on every update so browsers don't show old data
+  const DATA_V = '202612240053'; // bumped on every update so browsers don't show old data
   const load = (f) => cache[f] || (cache[f] = fetch('data/' + f + '?v=' + DATA_V).then(r => {
     if (!r.ok) throw new Error(f + ' ' + r.status);
     return r.json();
@@ -1369,6 +1369,11 @@ AE Plug and Play BIOS Extension v1.0A   Copyright (C) AE Software, Inc.
     const K = 'OLYMPUS', P = 'OCk1Lj84NiY/NSw+MTY9';
     const dec = s => [...atob(s)].map((c, i) => String.fromCharCode(c.charCodeAt(0) ^ K.charCodeAt(i % K.length))).join('');
     let buf = '', open = false;
+    const ls = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
+    const tbtn = document.getElementById('aeToggle');
+    const setTheme = on => { document.body.classList.toggle('ae-theme', on); if (tbtn) tbtn.setAttribute('aria-pressed', on ? 'true' : 'false'); ls.set('ae-theme', on ? '1' : '0'); };
+    if (ls.get('ae-unlocked') === '1' && tbtn) { tbtn.hidden = false; if (ls.get('ae-theme') === '1') setTheme(true); }
+    if (tbtn) tbtn.addEventListener('click', () => setTheme(!document.body.classList.contains('ae-theme')));
     function term() {
       if (open) return; open = true;
       const o = document.createElement('div'); o.className = 'aeterm';
@@ -1383,7 +1388,10 @@ AE Plug and Play BIOS Extension v1.0A   Copyright (C) AE Software, Inc.
         ' 2. Nothing? Press DELETE (not Backspace) and type  apollo  again.',
         ' 3. Password:  ' + dec(P), ' 4. You have about 30 seconds before the game loads you in.', '',
         'Commands inside: HELP  DIR  CD ..  CLEAR  DRIVES  EXIT', 'Drive D: holds logs, documents and communications.', '',
-        'Fewer people knowing keeps it special. Please do not spoil it in public chats.', '', '[ESC] to close'];
+        'Fewer people knowing keeps it special. Please do not spoil it in public chats.', '',
+        '> AE INTERFACE UNLOCKED', '  This database now runs on AE systems.', '  Use the AE button at the top to switch back and forth.', '', '[ESC] to close'];
+      const first = ls.get('ae-unlocked') !== '1';
+      ls.set('ae-unlocked', '1'); if (tbtn) tbtn.hidden = false; if (first) setTimeout(() => setTheme(true), 1800);
       let i = 0;
       const step = () => { if (!open) return; if (i < lines.length) { pre.textContent += lines[i++] + '\n'; setTimeout(step, i < 9 ? 90 : 45); } };
       step();
