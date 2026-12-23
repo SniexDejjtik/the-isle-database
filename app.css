@@ -834,3 +834,16 @@ body.mapmode::after { display: none !important; }
 .side a.nav-ext::after { content: ' ↗'; opacity: .6; font-size: .85em; }
 .side a.nav-buy { margin: 2px 0 6px; padding: 7px 12px; text-align: center; font-weight: 700; color: #071318 !important; background: #6ee4ec; border-radius: 2px; }
 .side a.nav-buy:hover { background: #a6f2f7; }
+
+/* animal mini cards */
+.acards { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin: 12px 0 6px; }
+.ac { display: flex; flex-direction: column; background: rgba(5,12,16,.78); border: 1px solid rgba(143,230,242,.3); }
+.ac img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.ac-noimg { aspect-ratio: 4 / 3; display: flex; align-items: center; justify-content: center; color: #5f7680; font-size: 13px; background: repeating-linear-gradient(45deg, rgba(143,230,242,.04) 0 10px, transparent 10px 20px); }
+.ac-b { padding: 8px 10px 10px; }
+.ac-h { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 8px; margin-bottom: 6px; }
+.ac-h b { font: 700 14px 'Montserrat', sans-serif; color: #e8f6f8; }
+.ac-t { font-size: 11px; letter-spacing: .05em; text-transform: uppercase; color: #8fe6f2; white-space: nowrap; }
+.ac-r { display: flex; justify-content: space-between; gap: 8px; padding: 2px 0; font-size: 13px; border-top: 1px solid rgba(143,230,242,.1); }
+.ac-r span { color: #9fb3bd; } .ac-r b { color: #e8f6f8; font-weight: 600; }
+.ac-n { margin-top: 5px; font-size: 12px; color: #7f969f; font-style: italic; }
