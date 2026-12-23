@@ -4,7 +4,7 @@
   const $ = (s, el = document) => el.querySelector(s);
   const app = $('#app');
   const cache = {};
-  const DATA_V = '202612231900'; // bumped on every update so browsers don't show old data
+  const DATA_V = '202612231903'; // bumped on every update so browsers don't show old data
   const load = (f) => cache[f] || (cache[f] = fetch('data/' + f + '?v=' + DATA_V).then(r => {
     if (!r.ok) throw new Error(f + ' ' + r.status);
     return r.json();
@@ -444,13 +444,14 @@
 
       const gs = s.growth || {};
       const hasGraphs = gs.head && gs.base;
-      if (hasGraphs) h += `<div class="panel growbar">
+      const ai = !s.playable;
+      if (hasGraphs) h += `<div class="panel growbar${ai ? ' locked' : ''}">
           <div class="silwrap" id="silwrap"></div>
           <div class="gb-ctrl">
             <div class="slider-row"><div class="gval" id="gv">75 %</div>
-              <input type="range" id="gr" min="1" max="100" value="75" aria-label="Growth">
-              <div class="seg" id="gseg"><button data-e="prime" class="on">Prime</button><button data-e="frail">Frail</button></div></div>
-            <div class="stage-tag" id="gstage"></div>
+              <input type="range" id="gr" min="1" max="100" value="75" aria-label="Growth"${ai ? ' disabled' : ''}>
+              <div class="seg" id="gseg"><button data-e="prime" class="on"${ai ? ' disabled' : ''}>Prime</button><button data-e="frail"${ai ? ' disabled' : ''}>Frail</button></div></div>
+            <div class="stage-tag" id="gstage"></div>${ai ? '<div class="note">AI only: this animal does not grow or age, so growth, Prime and Frail are switched off. Stats are the adult values.</div>' : ''}
             ${s.aging ? `<div class="age-row" id="agerow" hidden><span>Time after 100 %:</span><input type="range" id="ar" min="0" max="${Math.ceil(parseHM(s.aging.total) * 0.8)}" value="0" aria-label="Time after 100 %"><b id="av">0m</b><div class="age-bar" id="agebar"></div></div>` : ''}
           </div></div>`;
       if (hasGraphs) h += `<h2>Stats at this growth</h2><div class="panel statpanel"><div class="gstats" id="gstats"></div></div>`;
@@ -489,7 +490,7 @@
           $('#dview').className = 'dview mode-' + dinoMode;
           document.querySelectorAll('#modeseg button').forEach(x => x.classList.toggle('on', x === b));
         }));
-        if (hasGraphs) { wireSlider(gs, s.aging); wireSil(s.id); wirePic(); }
+        if (hasGraphs) { wireSlider(gs, s.aging); wireSil(s.id); if (s.playable) wirePic(); }
         if (!hasGraphs) return;
         let drawn = false;
         const show = (t) => {
