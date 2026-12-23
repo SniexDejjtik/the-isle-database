@@ -59,7 +59,7 @@
     if (!n) { lightbox(a.getAttribute('href'), im.alt); return; }
     openConcept(n, im.alt, CPACK ? im.src : null);
   });
-  const DATA_V = '202612240038'; // bumped on every update so browsers don't show old data
+  const DATA_V = '202612240043'; // bumped on every update so browsers don't show old data
   const load = (f) => cache[f] || (cache[f] = fetch('data/' + f + '?v=' + DATA_V).then(r => {
     if (!r.ok) throw new Error(f + ' ' + r.status);
     return r.json();
@@ -322,6 +322,9 @@
       } else if (b.type === 'cards') {
         closeList();
         h += `<div ${anchor} class="acards">${b.items.map(it => `<${it.href ? `a href="${esc(it.href)}"` : 'div'} class="ac">${it.img ? (it.bg ? `<div class="ac-pic" style="background-image:url(img/bg-${esc(it.bg)}.webp)"><img src="${esc(it.img)}" alt="${esc(it.name)}" loading="lazy"></div>` : `<img src="${esc(it.img)}" alt="${esc(it.name)}" loading="lazy">`) : `<div class="ac-noimg">No photo yet</div>`}<div class="ac-b"><div class="ac-h"><b>${esc(it.name)}</b><span class="ac-t">${esc(it.tag || '')}</span></div>${(it.stats || []).map(s => `<div class="ac-r"><span>${esc(s[0])}</span><b>${esc(s[1])}</b></div>`).join('')}${it.note ? `<div class="ac-n">${esc(it.note)}</div>` : ''}</div></${it.href ? 'a' : 'div'}>`).join('')}</div>${b.note ? `<p class="note">${esc(b.note)}</p>` : ''}`;
+      } else if (b.type === 'infobox') {
+        closeList();
+        h += `<aside ${anchor} class="aebox"><div class="aebox-bar"><b>AE</b><span>${esc(b.title)}</span>${b.code ? `<i>${esc(b.code)}</i>` : ''}</div><a href="${esc(b.img)}" data-lbox class="aebox-img"><img src="${esc(b.img)}" alt="${esc(b.cap)}" loading="lazy"></a><div class="aebox-cap">${esc(b.cap)}</div><dl>${b.rows.map(r => `<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl></aside>`;
       } else if (b.type === 'gallery') {
         closeList();
         h += `<div ${anchor} class="gal${b.items.some(it => it.href) ? ' wide' : ''}">${b.items.map(it => `<figure class="gal-i">${it.href ? `<a href="${esc(it.href === 'self' ? it.src : it.href)}" data-lbox>` : ''}<img src="${CPACK && it.src.startsWith('img/concept/') ? '' : esc(it.src)}"${it.src.startsWith('img/concept/') ? ` data-concept="${esc(it.src.split('/').pop().slice(0, -5))}"` : ''} alt="${esc(it.name)}" loading="lazy">${it.href ? '</a>' : ''}<figcaption>${esc(it.name)}</figcaption></figure>`).join('')}</div>${b.note ? `<p class="note">${esc(b.note)}</p>` : ''}`;
@@ -434,6 +437,7 @@
     else if (parts[0] === 'page') p = page(parts[1]);
     else p = Promise.resolve('<h1>Not found</h1>');
     document.body.classList.toggle('mapmode', parts[0] === 'page' && parts[1] === 'map');
+    document.body.classList.toggle('aelore', parts[0] === 'page' && parts[1] === 'lore');
     p.then(html => {
       app.innerHTML = iconize(html);
       wireTables(app);
@@ -1310,7 +1314,13 @@
         return `<h1 class="ih">${hexIcon('foot', 'big')}Stamina</h1><p class="sub">${esc(p.subtitle)}</p>${lungsWidget()}` + blocks(p.blocks, { link: (c) => ids2[c] ? '#/dino/' + ids2[c] : null });
       }
       const ids = Object.fromEntries(sp.species.map(s => [s.name, s.id]));
-      let h = `<h1>${esc(p.label)}</h1>`;
+      let h = id === 'lore' ? `<div class="ae-head"><div class="ae-bar"><b>AE</b>AE_Software_Archive_Viewer <span>ARCHIVE (7) // LORE.DB</span></div><pre class="ae-boot">AY59Pro R2.33 ████████ ApolloE Inc.
+AE Plug and Play BIOS Extension v1.0A   Copyright (C) AE Software, Inc.
+
+&gt; Access to Archive (7) ............................ OK
+&gt; Clearance level 3 ................................ VERIFIED
+&gt; Files found: LORE.DB, INCIDENT_REPORT#████, FILE_RECOVERY#█████
+&gt; Access to Global AE Research Database ............ <em>VERIFICATION REQUIRED</em></pre></div><h1 class="ae-title">${esc(p.label)}</h1>` : `<h1>${esc(p.label)}</h1>`;
       if (id === 'migration' || id === 'migration-data') h += `<figure class="mapfig"><img src="img/ui/gateway-relief.webp" data-hi="img/ui/gateway-relief-hi.webp" alt="Map of Gateway" loading="lazy"><figcaption>Gateway, built from the game terrain (0.22.198), with buildings, roads and the dome from the map file. Scroll or pinch to zoom, drag to move.</figcaption></figure>`;
       if (id === 'food') { h += dietWidget(sp.species); app._after = () => wireDiet(sp.species); }
       if (id === 'aging') h += `<div class="panel prime-req">
