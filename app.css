@@ -847,3 +847,5 @@ body.mapmode::after { display: none !important; }
 .ac-r { display: flex; justify-content: space-between; gap: 8px; padding: 2px 0; font-size: 13px; border-top: 1px solid rgba(143,230,242,.1); }
 .ac-r span { color: #9fb3bd; } .ac-r b { color: #e8f6f8; font-weight: 600; }
 .ac-n { margin-top: 5px; font-size: 12px; color: #7f969f; font-style: italic; }
+
+a.ac { text-decoration: none; color: inherit; transition: border-color .15s; } a.ac:hover { border-color: #8fe6f2; text-decoration: none; }
