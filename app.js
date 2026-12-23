@@ -8,9 +8,9 @@
   const CPACK = /github\.io$|^localhost$|^127\./.test(location.hostname) ? null : true;
   let cpackP = null;
   const ASSET = (p) => p;
-  const CMAP = { compsognathus: 'troodon', psittacosaurus: 'protoceratops' };
+  const CMAP = { compsognathus: 'troodon' };
   const cid = (id) => CMAP[id] || id;
-  const CONCEPT = new Set('compsognathus psittacosaurus troodon allosaurus austroraptor baryonyx beipiaosaurus carnotaurus ceratosaurus deinosuchus diabloceratops dilophosaurus gallimimus herrerasaurus hypsilophodon kentrosaurus maiasaura omniraptor oviraptor pachycephalosaurus pteranodon pterodactylus stegosaurus tenontosaurus triceratops tyrannosaurus'.split(' '));
+  const CONCEPT = new Set('compsognathus troodon allosaurus austroraptor baryonyx beipiaosaurus carnotaurus ceratosaurus deinosuchus diabloceratops dilophosaurus gallimimus herrerasaurus hypsilophodon kentrosaurus maiasaura omniraptor oviraptor pachycephalosaurus pteranodon pterodactylus stegosaurus tenontosaurus triceratops tyrannosaurus'.split(' '));
   function fillConcept(root) {
     const imgs = root.querySelectorAll('img[data-concept]'); if (!imgs.length) return;
     if (!CPACK) return;
@@ -33,6 +33,23 @@
     cpackP.then(m => { if (!thumb) lightbox(m.t[n], alt); const k = m.f[n]; fullP[k] = fullP[k] || fetch(`data/concept-full-${k}.json?v=` + DATA_V).then(r => r.json()); return fullP[k]; })
       .then(f => { const big = document.querySelector('.lbox img'); if (big && f[n]) big.src = f[n]; });
   }
+  // warm up a species page before it is opened: data first, then its adult photo
+  const warmed = {};
+  function warm(id) {
+    if (!id || warmed[id]) return; warmed[id] = 1;
+    load('species-' + id + '.json').then(s => { if (s && s.img) { const im = new Image(); im.decoding = 'async'; im.src = s.img.replace('.webp', '-adult.webp'); } }).catch(() => {});
+  }
+  const warmFrom = (e) => { const a = e.target.closest && e.target.closest('a[href^="#/dino/"]'); if (a) warm(a.getAttribute('href').split('/')[2]); };
+  ['mouseover', 'touchstart', 'focusin'].forEach(ev => document.addEventListener(ev, warmFrom, { passive: true }));
+  // after the first page is shown, quietly fetch every species file one by one so later pages open at once
+  function warmAll() {
+    load('species.json').then(list => {
+      const ids = (Array.isArray(list) ? list : list.species || []).map(s => s.id);
+      const idle = window.requestIdleCallback || ((f) => setTimeout(f, 200));
+      const next = () => { const id = ids.shift(); if (!id) return; const had = warmed[id]; warm(id); if (had) return next(); load('species-' + id + '.json').catch(() => {}).then(() => idle(next)); };
+      idle(next);
+    }).catch(() => {});
+  }
   document.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-copen]');
     if (btn) { e.preventDefault(); openConcept(btn.dataset.copen, btn.dataset.alt || 'Concept art'); return; }
@@ -42,7 +59,7 @@
     if (!n) { lightbox(a.getAttribute('href'), im.alt); return; }
     openConcept(n, im.alt, CPACK ? im.src : null);
   });
-  const DATA_V = '202612232108'; // bumped on every update so browsers don't show old data
+  const DATA_V = '202612232114'; // bumped on every update so browsers don't show old data
   const load = (f) => cache[f] || (cache[f] = fetch('data/' + f + '?v=' + DATA_V).then(r => {
     if (!r.ok) throw new Error(f + ' ' + r.status);
     return r.json();
@@ -423,6 +440,7 @@
       wireMapZoom(app);
       fillConcept(app);
       if (app._after) { const f = app._after; app._after = null; f(); }
+      if (!route._warm) { route._warm = 1; setTimeout(warmAll, 1500); }
       const b = params.get('b');
       if (b) { const el = document.getElementById('b' + b); if (el) { el.scrollIntoView({ block: 'start' }); window.scrollBy(0, -70); el.classList.add('hl'); } }
     }).catch(err => { app.innerHTML = `<h1>Could not load</h1><p class="note">${esc(err.message)}</p>`; });
@@ -871,7 +889,8 @@
   function wirePic() {
     const img = $('#dpicImg'), gr = $('#gr'); if (!img || !gr) return;
     const base = img.dataset.base, lbl = $('#dpicStage');
-    ['young', 'mid'].forEach(st => { const p = new Image(); p.src = `${base}-${st}.webp`; });
+    const preStages = () => (window.requestIdleCallback || setTimeout)(() => ['young', 'mid'].forEach(st => { const p = new Image(); p.src = `${base}-${st}.webp`; }));
+    if (img.complete) preStages(); else img.addEventListener('load', preStages, { once: true });
     let cur = 'adult';
     const upd = () => {
       const v = +gr.value, st = v < 25 ? 'young' : v < 75 ? 'mid' : 'adult';
