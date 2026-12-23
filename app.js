@@ -4,7 +4,7 @@
   const $ = (s, el = document) => el.querySelector(s);
   const app = $('#app');
   const cache = {};
-  const DATA_V = '202612231928'; // bumped on every update so browsers don't show old data
+  const DATA_V = '202612231942'; // bumped on every update so browsers don't show old data
   const load = (f) => cache[f] || (cache[f] = fetch('data/' + f + '?v=' + DATA_V).then(r => {
     if (!r.ok) throw new Error(f + ' ' + r.status);
     return r.json();
@@ -39,11 +39,14 @@
     const id = 't' + (++tblId);
     const head = b.head || null;
     const rows = b.rows;
-    const filter = rows.length > 10 || opts.filter;
-    let h = '';
-    if (filter) h += `<div class="tbl-tools"><input type="search" placeholder="Filter rows…" data-filter="${id}"><span data-count="${id}">${rows.length} rows</span></div>`;
-    h += `<div class="tbl"><table id="${id}"${head && head.length > 12 ? ' class="dense"' : ''}>`;
     const numCol = head ? head.map((_, i) => { const v = rows.map(r => r[i]).filter(x => x); return v.length && v.filter(isNum).length >= v.length * 0.6; }) : [];
+    // tables of numbers (growth tables): text filter makes no sense there, columns can be hidden instead
+    const numTable = head && head.length >= 6 && numCol.filter(Boolean).length >= head.length * 0.7;
+    const filter = !numTable && (rows.length > 10 || opts.filter);
+    const colTools = head && head.length >= 6;
+    let h = '';
+    if (filter || colTools) h += `<div class="tbl-tools">${filter ? `<input type="search" placeholder="Filter rows…" data-filter="${id}">` : ''}${colTools ? `<span class="hid-hint">Right click a column header to hide it</span><span class="hid-cols" data-hid="${id}"></span>` : ''}<span data-count="${id}">${rows.length} rows</span></div>`;
+    h += `<div class="tbl"><table id="${id}"${head && head.length > 12 ? ' class="dense"' : ''}>`;
     if (head) h += '<thead><tr>' + head.map((c, i) => `<th data-col="${i}"${numCol[i] ? ' class="num"' : ''}>${esc(c)}</th>`).join('') + '</tr></thead>';
     const rowHtml = (r, cls) => `<tr${cls ? ` class="${cls}"` : ''}>` + r.map((c, i) => opts.link && i === 0 && opts.link(c) ? `<td><a href="${opts.link(c)}">${esc(c)}</a></td>` : cell(c, head && head[i])).join('') + '</tr>';
     const SP = window.SPDIET || {};
@@ -82,6 +85,33 @@
           if (show) n++;
         });
         root.querySelector(`[data-count="${inp.dataset.filter}"]`).textContent = n + ' rows';
+      });
+    });
+    // right click (long press on phones) on a header hides that column; chips bring it back
+    const hidden = {};
+    const applyHidden = (t) => {
+      const set = hidden[t.id] || new Set();
+      let st = document.getElementById('hc-' + t.id);
+      if (!st) { st = document.createElement('style'); st.id = 'hc-' + t.id; document.head.appendChild(st); }
+      st.textContent = [...set].map(c => `#${t.id} th[data-col="${c}"], #${t.id} tbody tr:not(.grp) > td:nth-child(${c + 1}) { display: none; }`).join('\n');
+      const box = root.querySelector(`[data-hid="${t.id}"]`); if (!box) return;
+      const names = [...set].sort((a, b) => a - b).map(c => [c, t.querySelector(`th[data-col="${c}"]`).textContent]);
+      box.innerHTML = names.map(([c, n]) => `<button class="hid-chip" data-c="${c}" title="Show this column again">+ ${esc(n)}</button>`).join('') + (names.length > 1 ? '<button class="hid-chip all" data-c="all">Show all</button>' : '');
+      const hint = box.previousElementSibling; if (hint && hint.classList.contains('hid-hint')) hint.hidden = names.length > 0;
+    };
+    root.querySelectorAll('[data-hid]').forEach(box => box.addEventListener('click', e => {
+      const b = e.target.closest('.hid-chip'); if (!b) return;
+      const t = document.getElementById(box.dataset.hid), set = hidden[t.id] || new Set();
+      if (b.dataset.c === 'all') set.clear(); else set.delete(+b.dataset.c);
+      hidden[t.id] = set; applyHidden(t);
+    }));
+    root.querySelectorAll('th[data-col]').forEach(th => {
+      th.addEventListener('contextmenu', e => {
+        const t = th.closest('table'); if (!root.querySelector(`[data-hid="${t.id}"]`)) return;
+        e.preventDefault();
+        const set = hidden[t.id] || (hidden[t.id] = new Set());
+        if (set.size >= t.querySelectorAll('th[data-col]').length - 1) return;
+        set.add(+th.dataset.col); applyHidden(t);
       });
     });
     root.querySelectorAll('th[data-col]').forEach(th => {
@@ -240,6 +270,7 @@
   // ------------------------------------------------------------------ routes
   function route() {
     tblId = 0;
+    document.querySelectorAll('style[id^="hc-"]').forEach(s => s.remove());
     const h = (location.hash || '#/').slice(1);
     const [path, query] = h.split('?');
     const parts = path.split('/').filter(Boolean);
