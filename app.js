@@ -975,7 +975,7 @@
     ['water', 'Highlight water', 'img', 0], ['veg', 'Vegetation', 'img', 0], ['roads', 'Roads', 'img', 1], ['walls', 'Walls, fences, pipelines', 'img', 1],
     ['buildings', 'Buildings and bridges', 'img', 1], ['dome', 'Dome', 'img', 1], ['tunnels', 'Tunnels', 'img', 1],
     ['zones', 'Migration zones (A to L)', 'svg', 1], ['feeder', 'Swamp food spawners', 'svg', 0], ['sanct', 'Sanctuaries', 'svg', 1],
-    ['mud', 'Mud wallows', 'mk', 1], ['salt', 'Salt licks', 'mk', 1]];
+    ['mud', 'Mud wallows', 'mk', 1], ['salt', 'Salt licks', 'mk', 1], ['names', 'Location names', 'mk', 1]];
   function mapPage() {
     return Promise.all([load('map.json'), load('map-tiles.json').catch(() => ({}))]).then(([m, tl]) => {
       app._after = () => wireMap(m, tl);
@@ -988,14 +988,15 @@
       const marks = m.zones.filter(z => z.kind === 'main').map(z => `<span class="pin pin-z" data-l="zones" style="left:${z.c[0] / 40.65}%;top:${z.c[1] / 40.65}%">${esc(z.label)}</span>`).join('')
         + m.zones.filter(z => z.kind === 'sanctuary').map(z => mk(z.c[0], z.c[1], 'pin-s', 'Sanctuary', 'sanct')).join('')
         + m.mud.map(p => mk(p[0], p[1], 'pin-mud', 'Mud wallow', 'mud')).join('')
-        + m.salt.map(p => mk(p[0], p[1], 'pin-salt', 'Salt lick', 'salt')).join('');
+        + m.salt.map(p => mk(p[0], p[1], 'pin-salt', 'Salt lick', 'salt')).join('')
+        + m.zones.filter(z => z.title && (z.kind === 'main' || z.kind === 'sanctuary')).map(z => `<span class="pin pin-name ${z.kind === 'sanctuary' ? 'pn-s' : 'pn-z'}${z.label === 'E' ? ' pn-l' : z.label === 'B' ? ' pn-r' : /Highlands|WestCoast/.test(z.name) ? ' pn-sl' : ''}" data-l="names" style="left:${z.c[0] / 40.65}%;top:${z.c[1] / 40.65}%">${esc(z.title)}</span>`).join('');
       const imgs = MAPL.filter(l => l[2] === 'img').map(l => `<img class="mp-l" data-l="${l[0]}" data-src="img/map/${l[0]}.webp" alt=""${l[3] ? '' : ' hidden'}><div class="mp-t" data-l="${l[0]}" data-t="${l[0]}"${l[3] ? '' : ' hidden'}></div>`).join('');
       return `<div class="mp-page">
           <div class="mp" id="mp"><div class="mp-in" id="mpIn"><img class="mp-base" src="img/map/base.webp" data-hi="img/map/base-hi.webp" alt="Gateway terrain"><div class="mp-t" data-t="base"></div>${imgs}${svg}<div class="mp-mk">${marks}</div></div>
             <div class="mz-ctl"><button data-z="in" aria-label="Zoom in">+</button><button data-z="out" aria-label="Zoom out">−</button><button data-z="reset" aria-label="Reset view">⟲</button></div>
             <div class="mp-xy" id="mpXY">Lat – · Long –</div></div>
           <div class="mp-side" id="mpSide"><button class="mp-hd" id="mpHd" aria-expanded="true"><b>Gateway map</b><span>Layers</span></button>
-            <div class="mp-body"><form class="mp-go" id="mpGo" autocomplete="off"><b>Find a spot</b><div class="mp-gorow"><input id="mpLat" placeholder="Lat (Y)" aria-label="Latitude"><input id="mpLong" placeholder="Long (X)" aria-label="Longitude"><button type="submit">Go</button></div><span class="note">Paste your location as the game copies it (X, Y, Z, e.g. 36,892.714, -52,759.293, 41,753.634) or type Lat and Long from the teleport panel. Short values like 172.5 are read as thousands.</span></form>${MAPL.map(l => `<label class="mp-tg"><input type="checkbox" data-l="${l[0]}"${l[3] ? ' checked' : ''}><i class="lgi lgi-${l[0]}"></i>${esc(l[1])}</label>`).join('')}
+            <div class="mp-body"><form class="mp-go" id="mpGo" autocomplete="off"><b>Find a spot</b><div class="mp-gorow"><input id="mpLat" placeholder="Lat (Y)" aria-label="Latitude"><input id="mpLong" placeholder="Long (X)" aria-label="Longitude"><button type="submit">Go</button></div><span class="note">Paste your location as the game copies it (e.g. 282,500.966, 38,562.604, 20,320.89) or type Lat and Long from the teleport panel. Short values like 172.5 are read as thousands.</span></form>${MAPL.map(l => `<label class="mp-tg"><input type="checkbox" data-l="${l[0]}"${l[3] ? ' checked' : ''}><i class="lgi lgi-${l[0]}"></i>${esc(l[1])}</label>`).join('')}
             <p class="note">Built from the game files (0.22.198). Scroll or pinch to zoom, drag to move. Click the map to copy Lat / Long for the spectator teleport panel (Latitude = Y, Longitude = X); the teleport puts you on the ground below that spot.</p>
             <p class="note">Swamp food spawners are 4 extra plant spawn areas around the Swamps zone F (EPS_Swamp0_AdvancedFoodSpawner1 to 4 in the map file). In our server logs a migration was never sent to them.</p>
             <p class="note">Mud wallows and salt licks are the placed objects from the map file. Vegetation shows where the map file places trees.</p></div></div>
@@ -1066,12 +1067,12 @@
       tilesUpdate();
     }));
     // find a spot: Lat = Y, Long = X (game units); short in-game values (e.g. 172.5) are thousands
-    // accepts "Lat 123 / Long 456", "123 456" (Lat, Long) and the game's copied location "36,892.714, -52,759.293, 41,753.634" (X, Y, Z)
+    // accepts "Lat 123 / Long 456", "123 456" (Lat, Long) and the game's copied location "282,500.966, 38,562.604, 20,320.89" (Lat, Long, height; checked against the terrain heights)
     const NUM_RE = /-?\d{1,3}(?:,\d{3})+(?:\.\d+)?|-?\d+(?:\.\d+)?/g;
     const toN = s => parseFloat(String(s).replace(/,/g, ''));
     const parseLoc = t => {
       const ns = (String(t).match(NUM_RE) || []).map(toN).filter(isFinite);
-      if (ns.length >= 3) return [ns[1], ns[0]];
+      if (ns.length >= 3) return [ns[0], ns[1]];
       const la = /lat[^-\d]*(-?[\d,]+(?:\.\d+)?)/i.exec(t), lo = /long?[^-\d]*(-?[\d,]+(?:\.\d+)?)/i.exec(t);
       if (la && lo) return [toN(la[1]), toN(lo[1])];
       if (ns.length === 2) return ns;

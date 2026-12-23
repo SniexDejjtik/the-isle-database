@@ -814,3 +814,11 @@ body.mapmode::after { display: none !important; }
 .gal-i { margin: 0; background: rgba(5,12,16,.7); border: 1px solid rgba(143,230,242,.3); }
 .gal-i img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
 .gal-i figcaption { padding: 6px 10px; font: 600 13px 'Montserrat', sans-serif; color: #d9eef1; }
+
+/* map: location names (sit under the zone letter / sanctuary ring) */
+.pin-name { pointer-events: none; white-space: nowrap; font: 700 13px/1 'Montserrat', sans-serif; color: #fff; text-shadow: 0 0 3px #000, 0 0 3px #000, 0 1px 2px #000; transform-origin: 50% 0; transform: translate(-50%, 0) scale(calc(1 / var(--s, 1))); margin-top: calc(19px / var(--s, 1)); }
+.pin-name.pn-s { font-size: 11px; font-weight: 600; color: #b8ffc8; transform-origin: 50% 100%; transform: translate(-50%, -100%) scale(calc(1 / var(--s, 1))); margin-top: calc(-10px / var(--s, 1)); }
+.pin-name.pn-l { transform-origin: 100% 0; transform: translate(-100%, 0) scale(calc(1 / var(--s, 1))); margin-left: calc(-6px / var(--s, 1)); }
+.pin-name.pn-s.pn-sl { transform-origin: 100% 50%; transform: translate(-100%, -50%) scale(calc(1 / var(--s, 1))); margin-top: 0; margin-left: calc(-12px / var(--s, 1)); }
+.pin-name.pn-r { transform-origin: 0 0; transform: translate(0, 0) scale(calc(1 / var(--s, 1))); margin-left: calc(6px / var(--s, 1)); }
+.lgi-names { border: 0; width: 16px; height: 12px; background: none; position: relative; } .lgi-names::before { content: 'Aa'; position: absolute; left: 0; top: -3px; font: 700 11px 'Montserrat', sans-serif; color: #fff; }
