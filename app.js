@@ -59,7 +59,7 @@
     if (!n) { lightbox(a.getAttribute('href'), im.alt); return; }
     openConcept(n, im.alt, CPACK ? im.src : null);
   });
-  const DATA_V = '202612240036'; // bumped on every update so browsers don't show old data
+  const DATA_V = '202612240038'; // bumped on every update so browsers don't show old data
   const load = (f) => cache[f] || (cache[f] = fetch('data/' + f + '?v=' + DATA_V).then(r => {
     if (!r.ok) throw new Error(f + ' ' + r.status);
     return r.json();
@@ -324,7 +324,7 @@
         h += `<div ${anchor} class="acards">${b.items.map(it => `<${it.href ? `a href="${esc(it.href)}"` : 'div'} class="ac">${it.img ? (it.bg ? `<div class="ac-pic" style="background-image:url(img/bg-${esc(it.bg)}.webp)"><img src="${esc(it.img)}" alt="${esc(it.name)}" loading="lazy"></div>` : `<img src="${esc(it.img)}" alt="${esc(it.name)}" loading="lazy">`) : `<div class="ac-noimg">No photo yet</div>`}<div class="ac-b"><div class="ac-h"><b>${esc(it.name)}</b><span class="ac-t">${esc(it.tag || '')}</span></div>${(it.stats || []).map(s => `<div class="ac-r"><span>${esc(s[0])}</span><b>${esc(s[1])}</b></div>`).join('')}${it.note ? `<div class="ac-n">${esc(it.note)}</div>` : ''}</div></${it.href ? 'a' : 'div'}>`).join('')}</div>${b.note ? `<p class="note">${esc(b.note)}</p>` : ''}`;
       } else if (b.type === 'gallery') {
         closeList();
-        h += `<div ${anchor} class="gal${b.items.some(it => it.href) ? ' wide' : ''}">${b.items.map(it => `<figure class="gal-i">${it.href ? `<a href="${esc(it.href)}" data-lbox>` : ''}<img src="${CPACK && it.src.startsWith('img/concept/') ? '' : esc(it.src)}"${it.src.startsWith('img/concept/') ? ` data-concept="${esc(it.src.split('/').pop().slice(0, -5))}"` : ''} alt="${esc(it.name)}" loading="lazy">${it.href ? '</a>' : ''}<figcaption>${esc(it.name)}</figcaption></figure>`).join('')}</div>${b.note ? `<p class="note">${esc(b.note)}</p>` : ''}`;
+        h += `<div ${anchor} class="gal${b.items.some(it => it.href) ? ' wide' : ''}">${b.items.map(it => `<figure class="gal-i">${it.href ? `<a href="${esc(it.href === 'self' ? it.src : it.href)}" data-lbox>` : ''}<img src="${CPACK && it.src.startsWith('img/concept/') ? '' : esc(it.src)}"${it.src.startsWith('img/concept/') ? ` data-concept="${esc(it.src.split('/').pop().slice(0, -5))}"` : ''} alt="${esc(it.name)}" loading="lazy">${it.href ? '</a>' : ''}<figcaption>${esc(it.name)}</figcaption></figure>`).join('')}</div>${b.note ? `<p class="note">${esc(b.note)}</p>` : ''}`;
       }
     });
     closeList();
