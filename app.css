@@ -878,7 +878,7 @@ a.ac { text-decoration: none; color: inherit; transition: border-color .15s; } a
 th.has-tip { cursor: pointer; }
 
 /* concept art */
-.gal.wide { grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); }
+.gal.wide { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }
 .gal.wide .gal-i img { aspect-ratio: auto; object-fit: contain; background: #e9e6e1; }
 .gal-i a { display: block; }
 .concept { margin: 10px 0 18px; border: 1px solid rgba(143,230,242,.3); background: rgba(5,12,16,.7); }

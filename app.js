@@ -12,7 +12,7 @@
     const imgs = root.querySelectorAll('img[data-concept]'); if (!imgs.length) return;
     if (!CPACK) return;
     cpackP = cpackP || fetch('data/concept-img.json?v=' + DATA_V).then(r => r.json());
-    cpackP.then(m => imgs.forEach(im => { const d = m[im.dataset.concept]; if (d) im.src = d; }));
+    cpackP.then(m => imgs.forEach(im => { const d = m.t[im.dataset.concept]; if (d) im.src = d; }));
   }
   function lightbox(src, alt) {
     const o = document.createElement('div'); o.className = 'lbox';
@@ -22,11 +22,17 @@
     o.addEventListener('click', close); document.addEventListener('keydown', key);
     document.body.appendChild(o);
   }
+  const fullP = {};
   document.addEventListener('click', (e) => {
     const a = e.target.closest('a[data-lbox]'); if (!a) return;
-    e.preventDefault(); const im = a.querySelector('img'); lightbox(im.src, im.alt);
+    e.preventDefault(); const im = a.querySelector('img');
+    const n = im.dataset.concept;
+    if (!CPACK || !n) { lightbox(a.getAttribute('href'), im.alt); return; }
+    lightbox(im.src, im.alt); // thumbnail first, swapped for the full sheet when it arrives
+    cpackP.then(m => { const k = m.f[n]; fullP[k] = fullP[k] || fetch(`data/concept-full-${k}.json?v=` + DATA_V).then(r => r.json()); return fullP[k]; })
+      .then(f => { const big = document.querySelector('.lbox img'); if (big && f[n]) big.src = f[n]; });
   });
-  const DATA_V = '202612232021'; // bumped on every update so browsers don't show old data
+  const DATA_V = '202612232030'; // bumped on every update so browsers don't show old data
   const load = (f) => cache[f] || (cache[f] = fetch('data/' + f + '?v=' + DATA_V).then(r => {
     if (!r.ok) throw new Error(f + ' ' + r.status);
     return r.json();
@@ -291,7 +297,7 @@
         h += `<div ${anchor} class="acards">${b.items.map(it => `<${it.href ? `a href="${esc(it.href)}"` : 'div'} class="ac">${it.img ? (it.bg ? `<div class="ac-pic" style="background-image:url(img/bg-${esc(it.bg)}.webp)"><img src="${esc(it.img)}" alt="${esc(it.name)}" loading="lazy"></div>` : `<img src="${esc(it.img)}" alt="${esc(it.name)}" loading="lazy">`) : `<div class="ac-noimg">No photo yet</div>`}<div class="ac-b"><div class="ac-h"><b>${esc(it.name)}</b><span class="ac-t">${esc(it.tag || '')}</span></div>${(it.stats || []).map(s => `<div class="ac-r"><span>${esc(s[0])}</span><b>${esc(s[1])}</b></div>`).join('')}${it.note ? `<div class="ac-n">${esc(it.note)}</div>` : ''}</div></${it.href ? 'a' : 'div'}>`).join('')}</div>${b.note ? `<p class="note">${esc(b.note)}</p>` : ''}`;
       } else if (b.type === 'gallery') {
         closeList();
-        h += `<div ${anchor} class="gal${b.items.some(it => it.href) ? ' wide' : ''}">${b.items.map(it => `<figure class="gal-i">${it.href ? `<a href="${esc(it.href)}" data-lbox>` : ''}<img src="${CPACK && it.src.startsWith('img/concept/') ? '' : esc(it.src)}"${it.src.startsWith('img/concept/') ? ` data-concept="${esc(it.src.slice(12, -5))}"` : ''} alt="${esc(it.name)}" loading="lazy">${it.href ? '</a>' : ''}<figcaption>${esc(it.name)}</figcaption></figure>`).join('')}</div>${b.note ? `<p class="note">${esc(b.note)}</p>` : ''}`;
+        h += `<div ${anchor} class="gal${b.items.some(it => it.href) ? ' wide' : ''}">${b.items.map(it => `<figure class="gal-i">${it.href ? `<a href="${esc(it.href)}" data-lbox>` : ''}<img src="${CPACK && it.src.startsWith('img/concept/') ? '' : esc(it.src)}"${it.src.startsWith('img/concept/') ? ` data-concept="${esc(it.src.split('/').pop().slice(0, -5))}"` : ''} alt="${esc(it.name)}" loading="lazy">${it.href ? '</a>' : ''}<figcaption>${esc(it.name)}</figcaption></figure>`).join('')}</div>${b.note ? `<p class="note">${esc(b.note)}</p>` : ''}`;
       }
     });
     closeList();
@@ -604,8 +610,8 @@
           </div></div>`;
       if (hasGraphs) h += `<h2>Stats at this growth</h2><div class="panel statpanel"><div class="gstats" id="gstats"></div></div>`;
       h += simpleView(s, gs);
-      const CONCEPT = { allosaurus: 1, deinosuchus: 1, tenontosaurus: 1, triceratops: 1, tyrannosaurus: 1 };
-      if (CONCEPT[s.id]) { const src = `img/concept/${s.id}.webp`; h += `<h2>Concept art</h2><figure class="concept"><a href="${src}" data-lbox><img src="${CPACK ? '' : src}" data-concept="${s.id}" alt="${esc(s.name)} concept art" loading="lazy"></a><figcaption>Official concept art by Dondi. © Afterthought. Click to see it bigger. More on the <a href="#/page/concept">Concept art</a> page.</figcaption></figure>`; }
+      const CONCEPT = new Set('allosaurus baryonyx beipiaosaurus carnotaurus ceratosaurus compsognathus deinosuchus diabloceratops dilophosaurus gallimimus kentrosaurus maiasaura pachycephalosaurus pteranodon pterodactylus stegosaurus tenontosaurus triceratops tyrannosaurus'.split(' '));
+      if (CONCEPT.has(s.id)) { const src = `img/concept/${s.id}.webp`; h += `<h2>Concept art</h2><figure class="concept"><a href="${src}" data-lbox><img src="${CPACK ? '' : `img/concept/t/${s.id}.webp`}" data-concept="${s.id}" alt="${esc(s.name)} concept art" loading="lazy"></a><figcaption>Official concept art by Dondi. © Afterthought. Click to see it bigger. More on the <a href="#/page/concept">Concept art</a> page.</figcaption></figure>`; }
       h += `<div class="adv-only">`;
       if (hasGraphs) h += `<div class="dtabs" role="tablist"><button data-tab="ov" class="${dinoTab === 'ov' ? 'on' : ''}">Overview</button><button data-tab="gr" class="${dinoTab === 'gr' ? 'on' : ''}">Graphs</button></div>`;
       h += `<div id="tab-ov"${hasGraphs && dinoTab === 'gr' ? ' hidden' : ''}>`;
