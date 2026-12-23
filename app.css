@@ -863,3 +863,11 @@ a.ac { text-decoration: none; color: inherit; transition: border-color .15s; } a
 .hid-chip { padding: 3px 9px; font: 600 12px 'Montserrat', sans-serif; color: #8fe6f2; background: rgba(20,50,60,.6); border: 1px solid rgba(143,230,242,.4); cursor: pointer; }
 .hid-chip:hover { border-color: #8fe6f2; background: rgba(30,70,85,.8); }
 .hid-chip.all { color: #071318; background: #6ee4ec; }
+
+.presets { display: inline-flex; border: 1px solid rgba(143,230,242,.45); }
+.presets button { padding: 4px 12px; font: 700 12px 'Montserrat', sans-serif; letter-spacing: .04em; text-transform: uppercase; color: #8fe6f2; background: rgba(5,12,16,.8); border: 0; cursor: pointer; }
+.presets button + button { border-left: 1px solid rgba(143,230,242,.3); }
+.presets button.on { color: #071318; background: #6ee4ec; }
+.tbl table.fitw { width: auto; min-width: 0; }
+.tbl table.fitw th, .tbl table.fitw td { padding-left: 14px; padding-right: 14px; }
+.hid-sum { font-size: 13px; color: #9fb3bd; align-self: center; }
