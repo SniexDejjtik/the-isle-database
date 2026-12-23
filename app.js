@@ -4,7 +4,7 @@
   const $ = (s, el = document) => el.querySelector(s);
   const app = $('#app');
   const cache = {};
-  const DATA_V = '202612231947'; // bumped on every update so browsers don't show old data
+  const DATA_V = '202612231955'; // bumped on every update so browsers don't show old data
   const load = (f) => cache[f] || (cache[f] = fetch('data/' + f + '?v=' + DATA_V).then(r => {
     if (!r.ok) throw new Error(f + ' ' + r.status);
     return r.json();
@@ -157,6 +157,83 @@
       });
     });
   }
+
+
+  // ------------------------------------------------------------------ hover explanations
+  // hold the mouse on a column name or stat label to see what it means
+  const GLOSS = [
+    [/^growth$/i, 'How grown the dinosaur is. Adult at 75 %. From 76 % to 100 % it is an elder (Prime or Frail).'],
+    [/^stage$/i, 'Life stage: hatchling, juvenile, sub adult, adult and elder.'],
+    [/hp at birth/i, 'Health of a newborn.'], [/^hp lowest/i, 'Health after elder aging has fully kicked in.'], [/^hp at 100/i, 'Health at 100 % growth.'],
+    [/^(hp|weight)\b|blood pool/i, 'Health in kg. HP, weight and blood pool use the same curve in the files, so they are always equal. Meat on the body = this value.'],
+    [/^attack power/i, 'Damage multiplier for all attacks at this growth. 1.0 = full adult damage, 0.5 = half. Prime elders go up to 1.15.'],
+    [/^attack lowest/i, 'Attack power after elder aging has fully kicked in.'],
+    [/max stamina/i, 'Size of the stamina bar. Sprinting and attacks use it up.'],
+    [/^walk/i, 'Walking speed.'], [/^trot/i, 'Trotting speed (the middle speed).'],
+    [/^sprint lowest/i, 'Sprint speed after elder aging has fully kicked in.'],
+    [/^sprint/i, 'Top running speed while holding sprint.'],
+    [/^crouch sprint/i, 'Fastest speed while crouched.'], [/^crouch/i, 'Speed while crouched (sneaking).'],
+    [/^slow swim/i, 'Normal swimming speed.'], [/^fast swim/i, 'Fast swimming speed.'], [/^water sprint/i, 'Sprint speed in shallow water.'],
+    [/oxygen/i, 'Oxygen bar: how long you can stay underwater before you start drowning.'],
+    [/^body scale/i, 'Model size compared to the adult (1.0 = adult size).'],
+    [/night vision/i, 'How far you can see in the dark (100 units = 1 m).'],
+    [/^pack range/i, 'Distance at which group members count as near each other (100 units = 1 m).'],
+    [/^pack value/i, 'Group value stored in the files. How the game uses it is set in code (not fully known).'],
+    [/latch carry/i, 'How much weight this dinosaur can carry or drag while latched onto prey.'],
+    [/pounce latch/i, 'How hard this dinosaur holds on when it pounces and latches.'],
+    [/^bite force/i, 'Damage of the main bite at this growth (base damage x attack power).'],
+    [/^bite$/i, 'Damage of the bite.'], [/^alt bite/i, 'Damage of the alternative (strong) bite.'],
+    [/^damage$/i, 'Base damage of the attack at full adult growth (before attack power changes it).'],
+    [/stamina cost|^stamina$|^cost$/i, 'Stamina used by the action.'],
+    [/^can bleed/i, 'Whether this attack can make the target bleed.'],
+    [/bleed multiplier/i, 'How strong the bleeding from this attack is. 0 = no bleeding.'],
+    [/bleed estimate/i, 'Our estimate: damage x bleed multiplier. The exact blood loss is worked out by game code.'],
+    [/bleed chance/i, 'Chance (0 to 1) that the hit causes bleeding.'],
+    [/^can fracture/i, 'Whether this attack can break bones.'],
+    [/fracture multiplier|fracture damage/i, 'How much fracture damage the hit adds to the bone pools.'],
+    [/fracture pool/i, 'How much fracture damage this body part takes before the bone breaks.'],
+    [/knockdown weight|^knockdown x/i, 'The attack can knock down targets up to this many times the attacker\'s weight.'],
+    [/stagger weight|^stagger x/i, 'The attack can stagger targets up to this many times the attacker\'s weight.'],
+    [/^balance row/i, 'Name of the row in the species balance table in the game files.'],
+    [/^ability file/i, 'Game file that defines this attack.'],
+    [/^in game/i, 'Whether the attack is actually used by the dinosaur in the current game.'],
+    [/cooldown/i, 'Time before the attack can be used again.'],
+    [/health regen/i, 'Health regained per second.'], [/hunger decay/i, 'Food lost per second.'], [/thirst decay/i, 'Water lost per second.'],
+    [/flees below/i, 'The animal runs away when its health drops below this.'],
+    [/sight radius|^sight$/i, 'How far the animal can see you.'], [/hearing range/i, 'How far the animal can hear you.'],
+    [/hp at birth/i, 'Health of a newborn.'],
+    [/^entomb 1/i, 'Mutation value after one entombed life.'], [/^entomb 2/i, 'Mutation value after two entombed lives.'], [/^base$/i, 'Mutation value in the first life.'],
+    [/total growth time/i, 'Real time to grow from hatchling to 100 % at default server settings.'],
+    [/full stats until/i, 'Elder keeps full stats until this time after 100 %.'], [/lowest from/i, 'From this time after 100 % the stats are at their lowest.'],
+    [/group size/i, 'Maximum group size for this species.'], [/clutch size/i, 'Number of eggs in a nest.'],
+    [/gestation/i, 'Time from mating to laying eggs.'], [/incubation/i, 'Time the eggs need to hatch.'],
+    [/max pouncers/i, 'How many attackers can be latched on at the same time.'],
+    [/stagger (front|side|back)/i, 'How long you are staggered when hit from that side.'], [/get up/i, 'Time to stand up after a knockdown.'],
+    [/stun protection/i, 'Time after a stun or knockdown when you cannot be stunned again.'],
+    [/regen (standing|walking|trotting|resting)/i, 'Stamina regained per second in that state.'],
+    [/^zone/i, 'Migration zone letter or name as on our Gateway map.'],
+  ];
+  const glossFor = (t) => { t = (t || '').replace(/[⚠️✅❓🟡]/g, '').trim(); if (!t || t.length > 60) return null; const g = GLOSS.find(([r]) => r.test(t)); return g ? g[1] : null; };
+  const tip = document.createElement('div'); tip.className = 'gtip'; tip.hidden = true; document.body.appendChild(tip);
+  let tipT = null, tipEl = null;
+  const TIP_SEL = 'th, .gstats > div > span, .tile > span, .fc-stat > span, .ac-r > span';
+  document.addEventListener('mouseover', e => {
+    const el = e.target.closest && e.target.closest(TIP_SEL);
+    if (el === tipEl) return;
+    tipEl = el; clearTimeout(tipT); tip.hidden = true;
+    if (!el) return;
+    const g = glossFor(el.textContent); if (!g) return;
+    el.classList.add('has-tip');
+    tipT = setTimeout(() => {
+      tip.textContent = g; tip.hidden = false;
+      const r = el.getBoundingClientRect(), w = Math.min(300, window.innerWidth - 20);
+      tip.style.maxWidth = w + 'px';
+      const x = Math.max(10, Math.min(window.innerWidth - tip.offsetWidth - 10, r.left + r.width / 2 - tip.offsetWidth / 2));
+      const y = r.top - tip.offsetHeight - 8 < 8 ? r.bottom + 8 : r.top - tip.offsetHeight - 8;
+      tip.style.left = x + 'px'; tip.style.top = y + 'px';
+    }, 550);
+  });
+  document.addEventListener('scroll', () => { clearTimeout(tipT); tip.hidden = true; tipEl = null; }, true);
 
   // ------------------------------------------------------------------ blocks
   function blocks(list, opts = {}) {

@@ -871,3 +871,8 @@ a.ac { text-decoration: none; color: inherit; transition: border-color .15s; } a
 .tbl table.fitw { width: auto; min-width: 0; }
 .tbl table.fitw th, .tbl table.fitw td { padding-left: 14px; padding-right: 14px; }
 .hid-sum { font-size: 13px; color: #9fb3bd; align-self: center; }
+
+/* hover explanations */
+.gtip { position: fixed; z-index: 9999; padding: 8px 12px; font: 500 13px/1.45 'Roboto', 'Montserrat', sans-serif; color: #e8f6f8; background: rgba(5,14,18,.96); border: 1px solid #6ee4ec; box-shadow: 0 6px 18px rgba(0,0,0,.6); pointer-events: none; }
+.has-tip { cursor: help; }
+th.has-tip { cursor: pointer; }
