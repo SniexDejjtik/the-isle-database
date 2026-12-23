@@ -885,3 +885,9 @@ th.has-tip { cursor: pointer; }
 .concept img { display: block; width: 100%; height: auto; background: #e9e6e1; }
 .concept figcaption { padding: 8px 12px; font-size: 13px; color: #9fb3bd; }
 @media (max-width: 640px) { .gal.wide { grid-template-columns: 1fr; } }
+
+.gal-i img[src=""], .concept img[src=""] { min-height: 200px; }
+.lbox { position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,.88); display: flex; align-items: center; justify-content: center; padding: 24px; cursor: zoom-out; }
+.lbox img { width: 100%; height: 100%; object-fit: contain; box-shadow: 0 0 0 1px rgba(143,230,242,.4); }
+.lbox-x { position: absolute; top: 12px; right: 16px; background: none; border: 1px solid rgba(143,230,242,.5); color: #8fe6f2; font-size: 20px; width: 40px; height: 40px; cursor: pointer; }
+.gal-i a[data-lbox], .concept a[data-lbox] { cursor: zoom-in; }
