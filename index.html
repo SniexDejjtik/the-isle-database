@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Isle Database</title>
+<meta name="claude:search" content="A fan-made database website for The Isle Evrima (The Isle Database). Browse every dinosaur with stats at any growth stage, attacks, elder aging calculator, mutations, migration and hidden game mechanics, with search and sortable tables. Dark wiki-style layout with a sidebar, similar to a game wiki or stats database.">
+<meta name="description" content="The Isle Evrima database: stats for every dinosaur at every growth stage, attacks, mutations, elder aging, migration and hidden mechanics, from the game files.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cg fill=%22%23d9a441%22%3E%3Cellipse cx=%2216%22 cy=%2222%22 rx=%227%22 ry=%225.5%22/%3E%3Cpath d=%22M16 3l2.6 12h-5.2z%22/%3E%3Cpath d=%22M6 7l6.2 9.6-3.6 2.4z%22/%3E%3Cpath d=%22M26 7l-6.2 9.6 3.6 2.4z%22/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@500;600&family=Share+Tech+Mono&family=Montserrat:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <button class="menu-btn" id="menuBtn" aria-label="Menu">
+    <svg viewBox="0 0 24 24" width="22" height="22"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  </button>
+  <a class="brand" href="#/"><img class="brand-wide" src="img/logo-wide-sm.png" alt="The Isle Database"></a>
+  <div class="search">
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    <input id="q" type="search" placeholder="Search dinosaurs, mechanics, mutations…" autocomplete="off">
+    <div id="results" class="results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav class="side" id="side">
+    <div class="nav-group">
+      <a href="#/">Home</a>
+      <a href="#/dinos">All dinosaurs</a>
+      <a href="#/compare">Compare stats</a>
+    </div>
+    <details class="nav-tree" id="navDinoTree">
+      <summary>Dinosaurs</summary>
+      <div id="navDinos"></div>
+    </details>
+    <details class="nav-sec" open><summary class="nav-title">Systems</summary>
+    <div class="nav-group">
+      <a href="#/page/aging">Elder aging</a>
+      <a href="#/page/mutations">Mutations</a>
+      <a href="#/page/stamina">Stamina</a>
+      <a href="#/page/mechanics">Mechanics</a>
+      <a href="#/page/attacks">All attacks</a>
+      <a href="#/page/hit-areas">Hit areas</a>
+      <a href="#/page/details">Breeding &amp; growth</a>
+    </div></details>
+    <details class="nav-sec" open><summary class="nav-title">World</summary>
+    <div class="nav-group">
+      <a href="#/page/map">Gateway map</a>
+      <a href="#/page/migration">How migration works</a>
+      <a href="#/page/migration-zones">Migration zones (tested)</a>
+      <a href="#/page/migration-data">Migration game data</a>
+      <a href="#/page/food">Food &amp; diet</a>
+      <a href="#/page/animals">AI animals</a>
+    </div></details>
+    <details class="nav-sec" open><summary class="nav-title">More</summary>
+    <div class="nav-group">
+      <a href="#/page/lore">Lore</a>
+      <a href="#/page/special">Hidden &amp; unused</a>
+      <a href="#/page/guide">How to read the data</a>
+    </div></details>
+  </nav>
+  <main id="app" class="main"><div class="loading">Loading…</div></main>
+</div>
+<div class="gamebar"><button class="gb-btn" id="backBtn" type="button">Back</button><span class="gb-fill"></span><a class="gb-btn" href="#/">Home</a><span class="gb-ver">V: 0.22.198</span></div>
+<footer class="foot">
+  Made by <b>Sniex</b> · Data from The Isle Evrima game files (0.22.198) and tests on a private test server · Fan project, not affiliated with Afterthought. Game graphics used here (dinosaur silhouettes, HUD icons, map) belong to Afterthought.
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
