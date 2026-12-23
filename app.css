@@ -935,3 +935,12 @@ th.has-tip { cursor: pointer; }
 .aelore #app h3 { color: var(--ae) !important; font-weight: 600 !important; font-size: 17px !important; clear: both; border-bottom: 1px dashed rgba(61,139,255,.35); padding-bottom: 5px; }
 .aelore #app h3::before { content: "// "; opacity: .7; }
 .aelore #app h1.ae-title { font-weight: 600 !important; }
+.lbox { z-index: 10000 !important; }
+.gal { align-items: start; }
+.gal.wide .gal-i img { max-height: 230px; object-fit: cover; object-position: center top; }
+.aelore .gal.wide .gal-i img { background: #04070a; }
+.aebox-img { cursor: zoom-in; position: relative; }
+.aebox-img::after { content: "⤢"; position: absolute; right: 6px; bottom: 6px; font: 14px/1 var(--mono); color: #dbe8ff; background: rgba(31,111,209,.85); padding: 3px 5px; border-radius: 3px; }
+.aelore #app > aside.aebox { z-index: 3; }
+.gal.wide .gal-i img { object-fit: contain !important; height: 230px; }
+.gal.wide .gal-i img { height: auto !important; max-height: 230px; }
