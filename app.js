@@ -4,7 +4,7 @@
   const $ = (s, el = document) => el.querySelector(s);
   const app = $('#app');
   const cache = {};
-  const DATA_V = '202612231857'; // bumped on every update so browsers don't show old data
+  const DATA_V = '202612231900'; // bumped on every update so browsers don't show old data
   const load = (f) => cache[f] || (cache[f] = fetch('data/' + f + '?v=' + DATA_V).then(r => {
     if (!r.ok) throw new Error(f + ' ' + r.status);
     return r.json();
@@ -144,7 +144,7 @@
         h += `<div ${anchor} class="lk">${b.items.map(it => `<a class="lk-i" href="${esc(it.u)}" target="_blank" rel="noopener"><b>${esc(it.t)}</b>${it.d ? `<span>${esc(it.d)}</span>` : ''}</a>`).join('')}</div>`;
       } else if (b.type === 'cards') {
         closeList();
-        h += `<div ${anchor} class="acards">${b.items.map(it => `<${it.href ? `a href="${esc(it.href)}"` : 'div'} class="ac">${it.img ? `<img src="${esc(it.img)}" alt="${esc(it.name)}" loading="lazy">` : `<div class="ac-noimg">No photo yet</div>`}<div class="ac-b"><div class="ac-h"><b>${esc(it.name)}</b><span class="ac-t">${esc(it.tag || '')}</span></div>${(it.stats || []).map(s => `<div class="ac-r"><span>${esc(s[0])}</span><b>${esc(s[1])}</b></div>`).join('')}${it.note ? `<div class="ac-n">${esc(it.note)}</div>` : ''}</div></${it.href ? 'a' : 'div'}>`).join('')}</div>${b.note ? `<p class="note">${esc(b.note)}</p>` : ''}`;
+        h += `<div ${anchor} class="acards">${b.items.map(it => `<${it.href ? `a href="${esc(it.href)}"` : 'div'} class="ac">${it.img ? (it.bg ? `<div class="ac-pic" style="background-image:url(img/bg-${esc(it.bg)}.webp)"><img src="${esc(it.img)}" alt="${esc(it.name)}" loading="lazy"></div>` : `<img src="${esc(it.img)}" alt="${esc(it.name)}" loading="lazy">`) : `<div class="ac-noimg">No photo yet</div>`}<div class="ac-b"><div class="ac-h"><b>${esc(it.name)}</b><span class="ac-t">${esc(it.tag || '')}</span></div>${(it.stats || []).map(s => `<div class="ac-r"><span>${esc(s[0])}</span><b>${esc(s[1])}</b></div>`).join('')}${it.note ? `<div class="ac-n">${esc(it.note)}</div>` : ''}</div></${it.href ? 'a' : 'div'}>`).join('')}</div>${b.note ? `<p class="note">${esc(b.note)}</p>` : ''}`;
       } else if (b.type === 'gallery') {
         closeList();
         h += `<div ${anchor} class="gal">${b.items.map(it => `<figure class="gal-i"><img src="${esc(it.src)}" alt="${esc(it.name)}" loading="lazy"><figcaption>${esc(it.name)}</figcaption></figure>`).join('')}</div>${b.note ? `<p class="note">${esc(b.note)}</p>` : ''}`;

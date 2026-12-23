@@ -759,7 +759,7 @@ td.mid { min-width: 120px !important; }
 .pin-s { width: 14px; height: 14px; border-radius: 50%; border: 3px solid #78ff96; background: rgba(10,30,15,.6); }
 .pin-mud { width: 13px; height: 13px; border-radius: 50% 50% 50% 0; transform: translate(-50%,-50%) rotate(-45deg) scale(calc(1 / var(--s, 1))); background: #8a5a2b; border: 2px solid #f0d2a8; box-shadow: 0 0 0 1px #2a1a0c; }
 .pin-salt { width: 12px; height: 12px; background: #f4f4f4; border: 2px solid #8fd8ff; transform: translate(-50%,-50%) rotate(45deg) scale(calc(1 / var(--s, 1))); box-shadow: 0 0 0 1px #20323a; }
-.mp-xy { position: absolute; left: 10px; bottom: 10px; z-index: 3; padding: 4px 10px; font: 600 13px 'Montserrat', sans-serif; color: #cfeff4; background: rgba(5,12,16,.85); border: 1px solid rgba(143,230,242,.45); pointer-events: none; }
+.mp-xy { position: absolute; right: 10px; bottom: 10px; z-index: 3; padding: 4px 10px; font: 600 13px 'Montserrat', sans-serif; color: #cfeff4; background: rgba(5,12,16,.85); border: 1px solid rgba(143,230,242,.45); pointer-events: none; }
 .mp-xy.cp { color: #9effb4; border-color: #78ff96; }
 .mp-side { padding: 12px 14px !important; }
 .mp-tg { display: flex; align-items: center; gap: 8px; padding: 5px 0; font-size: 14px; cursor: pointer; color: #d9eef1; }
@@ -849,3 +849,6 @@ body.mapmode::after { display: none !important; }
 .ac-n { margin-top: 5px; font-size: 12px; color: #7f969f; font-style: italic; }
 
 a.ac { text-decoration: none; color: inherit; transition: border-color .15s; } a.ac:hover { border-color: #8fe6f2; text-decoration: none; }
+
+.ac-pic { position: relative; aspect-ratio: 4 / 3; background: #141b1f center / cover no-repeat; overflow: hidden; }
+.ac-pic img { position: absolute; left: 7%; top: 8%; width: 86%; height: 84%; aspect-ratio: auto; object-fit: contain; object-position: center; filter: drop-shadow(0 10px 10px rgba(0,0,0,.55)); }
