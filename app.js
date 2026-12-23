@@ -4,7 +4,7 @@
   const $ = (s, el = document) => el.querySelector(s);
   const app = $('#app');
   const cache = {};
-  const DATA_V = '202612231942'; // bumped on every update so browsers don't show old data
+  const DATA_V = '202612231944'; // bumped on every update so browsers don't show old data
   const load = (f) => cache[f] || (cache[f] = fetch('data/' + f + '?v=' + DATA_V).then(r => {
     if (!r.ok) throw new Error(f + ' ' + r.status);
     return r.json();
@@ -501,7 +501,7 @@
       // details table
       const dk = Object.keys(det).filter(k => k !== 'Species' && det[k] !== '');
       if (dk.length) {
-        h += `<h2>Breeding, survival and combat details</h2><details class="more" open><summary>${dk.length} values</summary>` + table({ head: ['Value', 'Amount'], rows: dk.map(k => [k, det[k]]) }) + '</details>';
+        h += `<h2>Breeding, survival and combat details</h2><details class="more"><summary>${dk.length} values</summary>` + table({ head: ['Value', 'Amount'], rows: dk.map(k => [k, det[k]]) }) + '</details>';
       }
 
       // full growth tables
