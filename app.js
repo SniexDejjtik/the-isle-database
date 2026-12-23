@@ -8,7 +8,9 @@
   const CPACK = /github\.io$|^localhost$|^127\./.test(location.hostname) ? null : true;
   let cpackP = null;
   const ASSET = (p) => p;
-  const CONCEPT = new Set('troodon allosaurus austroraptor baryonyx beipiaosaurus carnotaurus ceratosaurus deinosuchus diabloceratops dilophosaurus gallimimus herrerasaurus hypsilophodon kentrosaurus maiasaura omniraptor oviraptor pachycephalosaurus pteranodon pterodactylus stegosaurus tenontosaurus triceratops tyrannosaurus'.split(' '));
+  const CMAP = { compsognathus: 'troodon', psittacosaurus: 'protoceratops' };
+  const cid = (id) => CMAP[id] || id;
+  const CONCEPT = new Set('compsognathus psittacosaurus troodon allosaurus austroraptor baryonyx beipiaosaurus carnotaurus ceratosaurus deinosuchus diabloceratops dilophosaurus gallimimus herrerasaurus hypsilophodon kentrosaurus maiasaura omniraptor oviraptor pachycephalosaurus pteranodon pterodactylus stegosaurus tenontosaurus triceratops tyrannosaurus'.split(' '));
   function fillConcept(root) {
     const imgs = root.querySelectorAll('img[data-concept]'); if (!imgs.length) return;
     if (!CPACK) return;
@@ -40,7 +42,7 @@
     if (!n) { lightbox(a.getAttribute('href'), im.alt); return; }
     openConcept(n, im.alt, CPACK ? im.src : null);
   });
-  const DATA_V = '202612232047'; // bumped on every update so browsers don't show old data
+  const DATA_V = '202612232108'; // bumped on every update so browsers don't show old data
   const load = (f) => cache[f] || (cache[f] = fetch('data/' + f + '?v=' + DATA_V).then(r => {
     if (!r.ok) throw new Error(f + ' ' + r.status);
     return r.json();
@@ -599,7 +601,7 @@
       ].filter(t => t[1]).map(t => { t[1] = String(t[1]).replace(/([a-z])([A-Z])/g, '$1 $2'); return t; });
       const c = dietColor(s.playable ? s.diet : 'ai');
       const pic = s.img ? `<img id="dpicImg" src="${esc(s.img.replace('.webp', '-adult.webp'))}" data-base="${esc(s.img.replace('.webp', ''))}" alt="${esc(s.name)}" onerror="this.onerror=null;this.src='${esc(s.img)}';this.classList.add('full')"><span class="dpic-stage" id="dpicStage">Adult</span>` : '<span class="ph">Photo coming soon</span>';
-      let h = `<div class="dhero" style="--c:${c}"><div class="dpic" style="background-image:url(img/bg-${bgFor(s.name, det.Terrain, s.diet, s.playable)}.webp)">${pic}${CONCEPT.has(s.id) ? `<button class="dpic-concept" data-copen="${s.id}" data-alt="${esc(s.name)} concept art">✎ Concept art</button>` : ''}</div><div>
+      let h = `<div class="dhero" style="--c:${c}"><div class="dpic" style="background-image:url(img/bg-${bgFor(s.name, det.Terrain, s.diet, s.playable)}.webp)">${pic}${CONCEPT.has(s.id) ? `<button class="dpic-concept" data-copen="${cid(s.id)}" data-alt="${esc(s.name)} concept art">✎ Concept art</button>` : ''}</div><div>
         <div class="dhead"><h1>${esc(s.name)}</h1><span class="chip ${dietClass(diet)}">${esc(s.playable ? s.diet : 'AI only')}</span>${det.Terrain ? `<span class="chip ghost">${esc(det.Terrain)}</span>` : ''}<div class="seg modeseg" id="modeseg"><button data-m="simple" class="${dinoMode === 'simple' ? 'on' : ''}">Simple</button><button data-m="adv" class="${dinoMode === 'adv' ? 'on' : ''}">Advanced</button></div></div>
         <div class="tiles">${tiles.slice(0, 8).map(t => `<div class="tile${String(t[1]).length > 14 ? ' long' : ''}">${hexIcon(t[3], 'ti')}<span>${esc(t[0])}</span><b>${esc(t[1])}</b>${t[2] ? `<i>${t[2]}</i>` : ''}</div>`).join('')}</div></div></div>`;
       if (tiles.length > 8) h += `<div class="tiles" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr));margin-top:10px">${tiles.slice(8).map(t => `<div class="tile">${hexIcon(t[3], 'ti')}<span>${esc(t[0])}</span><b>${esc(t[1])}</b>${t[2] ? `<i>${t[2]}</i>` : ''}</div>`).join('')}</div>`;
@@ -619,7 +621,7 @@
       if (hasGraphs) h += `<h2>Stats at this growth</h2><div class="panel statpanel"><div class="gstats" id="gstats"></div></div>`;
       h += simpleView(s, gs);
       const CEXTRA = { maiasaura: ['troodon'] };
-      if (CONCEPT.has(s.id)) { const src = `img/concept/${s.id}.webp`; h += `<h2>Concept art</h2><figure class="concept"><a href="${src}" data-lbox><img src="${CPACK ? '' : `img/concept/t/${s.id}.webp`}" data-concept="${s.id}" alt="${esc(s.name)} concept art" loading="lazy"></a><figcaption>Official concept art by Dondi. © Afterthought. Click to see it bigger. More on the <a href="#/page/concept">Concept art</a> page.</figcaption></figure>`; (CEXTRA[s.id] || []).forEach(n => { h += `<figure class="concept"><a href="img/concept/${n}.webp" data-lbox><img src="${CPACK ? '' : `img/concept/t/${n}.webp`}" data-concept="${n}" alt="${esc(s.name)} concept art" loading="lazy"></a></figure>`; }); }
+      if (CONCEPT.has(s.id)) { const src = `img/concept/${cid(s.id)}.webp`; h += `<h2>Concept art</h2><figure class="concept"><a href="${src}" data-lbox><img src="${CPACK ? '' : `img/concept/t/${cid(s.id)}.webp`}" data-concept="${cid(s.id)}" alt="${esc(s.name)} concept art" loading="lazy"></a><figcaption>Official concept art by Dondi. © Afterthought. Click to see it bigger. More on the <a href="#/page/concept">Concept art</a> page.</figcaption></figure>`; (CEXTRA[s.id] || []).forEach(n => { h += `<figure class="concept"><a href="img/concept/${n}.webp" data-lbox><img src="${CPACK ? '' : `img/concept/t/${n}.webp`}" data-concept="${n}" alt="${esc(s.name)} concept art" loading="lazy"></a></figure>`; }); }
       h += `<div class="adv-only">`;
       if (hasGraphs) h += `<div class="dtabs" role="tablist"><button data-tab="ov" class="${dinoTab === 'ov' ? 'on' : ''}">Overview</button><button data-tab="gr" class="${dinoTab === 'gr' ? 'on' : ''}">Graphs</button></div>`;
       h += `<div id="tab-ov"${hasGraphs && dinoTab === 'gr' ? ' hidden' : ''}>`;
