@@ -138,6 +138,9 @@
       } else if (b.type === 'table') {
         closeList();
         h += `<div ${anchor}>${table(b, opts)}</div>`;
+      } else if (b.type === 'links') {
+        closeList();
+        h += `<div ${anchor} class="lk">${b.items.map(it => `<a class="lk-i" href="${esc(it.u)}" target="_blank" rel="noopener"><b>${esc(it.t)}</b>${it.d ? `<span>${esc(it.d)}</span>` : ''}</a>`).join('')}</div>`;
       } else if (b.type === 'gallery') {
         closeList();
         h += `<div ${anchor} class="gal">${b.items.map(it => `<figure class="gal-i"><img src="${esc(it.src)}" alt="${esc(it.name)}" loading="lazy"><figcaption>${esc(it.name)}</figcaption></figure>`).join('')}</div>${b.note ? `<p class="note">${esc(b.note)}</p>` : ''}`;

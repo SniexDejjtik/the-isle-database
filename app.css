@@ -822,3 +822,15 @@ body.mapmode::after { display: none !important; }
 .pin-name.pn-s.pn-sl { transform-origin: 100% 50%; transform: translate(-100%, -50%) scale(calc(1 / var(--s, 1))); margin-top: 0; margin-left: calc(-12px / var(--s, 1)); }
 .pin-name.pn-r { transform-origin: 0 0; transform: translate(0, 0) scale(calc(1 / var(--s, 1))); margin-left: calc(6px / var(--s, 1)); }
 .lgi-names { border: 0; width: 16px; height: 12px; background: none; position: relative; } .lgi-names::before { content: 'Aa'; position: absolute; left: 0; top: -3px; font: 700 11px 'Montserrat', sans-serif; color: #fff; }
+
+/* external link cards */
+.lk { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; margin: 12px 0; }
+.lk-i { display: block; padding: 10px 14px; background: rgba(5,12,16,.75); border: 1px solid rgba(143,230,242,.35); color: #d9eef1; text-decoration: none; transition: border-color .15s, background .15s; }
+.lk-i:hover { border-color: #8fe6f2; background: rgba(20,50,60,.6); }
+.lk-i b { display: block; color: #8fe6f2; font: 700 14px 'Montserrat', sans-serif; }
+.lk-i b::after { content: ' ↗'; font-weight: 400; opacity: .7; }
+.lk-i span { display: block; margin-top: 3px; font-size: 13px; color: #9fb3bd; }
+/* sidebar official links */
+.side a.nav-ext::after { content: ' ↗'; opacity: .6; font-size: .85em; }
+.side a.nav-buy { margin: 2px 0 6px; padding: 7px 12px; text-align: center; font-weight: 700; color: #071318 !important; background: #6ee4ec; border-radius: 2px; }
+.side a.nav-buy:hover { background: #a6f2f7; }
