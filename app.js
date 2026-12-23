@@ -4,7 +4,8 @@
   const $ = (s, el = document) => el.querySelector(s);
   const app = $('#app');
   const cache = {};
-  const load = (f) => cache[f] || (cache[f] = fetch('data/' + f).then(r => {
+  const DATA_V = '202612231827'; // bumped on every update so browsers don't show old data
+  const load = (f) => cache[f] || (cache[f] = fetch('data/' + f + '?v=' + DATA_V).then(r => {
     if (!r.ok) throw new Error(f + ' ' + r.status);
     return r.json();
   }));
