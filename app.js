@@ -59,7 +59,7 @@
     if (!n) { lightbox(a.getAttribute('href'), im.alt); return; }
     openConcept(n, im.alt, CPACK ? im.src : null);
   });
-  const DATA_V = '202612240021'; // bumped on every update so browsers don't show old data
+  const DATA_V = '202612240027'; // bumped on every update so browsers don't show old data
   const load = (f) => cache[f] || (cache[f] = fetch('data/' + f + '?v=' + DATA_V).then(r => {
     if (!r.ok) throw new Error(f + ' ' + r.status);
     return r.json();
@@ -1353,6 +1353,44 @@
       return h;
     });
   }
+
+  // ------------------------------------------------------------------ easter egg: AE terminal
+  (function () {
+    const K = 'OLYMPUS', P = 'OCk1Lj84NiY/NSw+MTY9';
+    const dec = s => [...atob(s)].map((c, i) => String.fromCharCode(c.charCodeAt(0) ^ K.charCodeAt(i % K.length))).join('');
+    let buf = '', open = false;
+    function term() {
+      if (open) return; open = true;
+      const o = document.createElement('div'); o.className = 'aeterm';
+      o.innerHTML = '<div class="aeterm-box" role="dialog" aria-label="AE Terminal"><button class="aeterm-x" aria-label="Close">×</button><pre></pre></div>';
+      document.body.appendChild(o);
+      const pre = o.querySelector('pre');
+      const lines = [
+        'Apollo Engineering Link System.683920', '', 'Starting Apollo Terminal System...', 'Loading modules ........ OK',
+        'User Authentication .... OK', '', 'AE TERMINAL BIOS v2.3', 'Initializing Apollo Operations environment', '',
+        '> ACCESS GRANTED', '', 'How to reach the real one (test branch):',
+        ' 1. Join any server. While the AE globe spins on the loading screen, type  apollo',
+        ' 2. Nothing? Press DELETE (not Backspace) and type  apollo  again.',
+        ' 3. Password:  ' + dec(P), ' 4. You have about 30 seconds before the game loads you in.', '',
+        'Commands inside: HELP  DIR  CD ..  CLEAR  DRIVES  EXIT', 'Drive D: holds logs, documents and communications.', '',
+        'Fewer people knowing keeps it special. Please do not spoil it in public chats.', '', '[ESC] to close'];
+      let i = 0;
+      const step = () => { if (!open) return; if (i < lines.length) { pre.textContent += lines[i++] + '\n'; setTimeout(step, i < 9 ? 90 : 45); } };
+      step();
+      const close = () => { open = false; o.remove(); document.removeEventListener('keydown', esc); };
+      const esc = e => { if (e.key === 'Escape') close(); };
+      o.addEventListener('click', e => { if (e.target === o || e.target.closest('.aeterm-x')) close(); });
+      document.addEventListener('keydown', esc);
+    }
+    document.addEventListener('keydown', e => {
+      const t = e.target;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+      if (e.key.length !== 1) return;
+      buf = (buf + e.key.toLowerCase()).slice(-6);
+      if (buf === 'apollo') { buf = ''; term(); }
+    });
+    q.addEventListener('input', () => { if (q.value.trim().toLowerCase() === 'apollo') { q.value = ''; res.hidden = true; q.blur(); term(); } });
+  })();
 
   route();
 })();
