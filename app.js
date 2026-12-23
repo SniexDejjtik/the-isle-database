@@ -4,7 +4,7 @@
   const $ = (s, el = document) => el.querySelector(s);
   const app = $('#app');
   const cache = {};
-  const DATA_V = '202612231903'; // bumped on every update so browsers don't show old data
+  const DATA_V = '202612231914'; // bumped on every update so browsers don't show old data
   const load = (f) => cache[f] || (cache[f] = fetch('data/' + f + '?v=' + DATA_V).then(r => {
     if (!r.ok) throw new Error(f + ' ' + r.status);
     return r.json();
@@ -711,7 +711,11 @@
       const v = +gr.value, st = v < 25 ? 'young' : v < 75 ? 'mid' : 'adult';
       if (lbl) lbl.textContent = v < 25 ? 'Hatchling / juvenile' : v < 75 ? 'Sub adult' : v > 75 ? 'Elder' : 'Adult';
       if (st === cur) return; cur = st;
-      img.classList.add('swap'); setTimeout(() => { img.src = `${base}-${st}.webp`; img.classList.remove('swap'); }, 120);
+      // missing stage photo: keep the adult one instead of a broken or wrong picture
+      const want = `${base}-${st}.webp`, t = new Image();
+      t.onload = () => { img.classList.add('swap'); setTimeout(() => { img.src = want; img.classList.remove('swap'); }, 120); };
+      t.onerror = () => { if (!img.src.endsWith('-adult.webp')) img.src = `${base}-adult.webp`; };
+      t.src = want;
     };
     gr.addEventListener('input', upd);
   }
