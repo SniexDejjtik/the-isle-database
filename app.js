@@ -4,7 +4,8 @@
   const $ = (s, el = document) => el.querySelector(s);
   const app = $('#app');
   const cache = {};
-  const DATA_V = '202612231955'; // bumped on every update so browsers don't show old data
+  const ASSET = (p) => (p && p.startsWith('img/concept/') && !/github\.io$|^localhost$|^127\./.test(location.hostname)) ? 'https://cdn.jsdelivr.net/gh/SniexDejjtik/the-isle-database@main/' + p : p;
+  const DATA_V = '202612232018'; // bumped on every update so browsers don't show old data
   const load = (f) => cache[f] || (cache[f] = fetch('data/' + f + '?v=' + DATA_V).then(r => {
     if (!r.ok) throw new Error(f + ' ' + r.status);
     return r.json();
@@ -269,7 +270,7 @@
         h += `<div ${anchor} class="acards">${b.items.map(it => `<${it.href ? `a href="${esc(it.href)}"` : 'div'} class="ac">${it.img ? (it.bg ? `<div class="ac-pic" style="background-image:url(img/bg-${esc(it.bg)}.webp)"><img src="${esc(it.img)}" alt="${esc(it.name)}" loading="lazy"></div>` : `<img src="${esc(it.img)}" alt="${esc(it.name)}" loading="lazy">`) : `<div class="ac-noimg">No photo yet</div>`}<div class="ac-b"><div class="ac-h"><b>${esc(it.name)}</b><span class="ac-t">${esc(it.tag || '')}</span></div>${(it.stats || []).map(s => `<div class="ac-r"><span>${esc(s[0])}</span><b>${esc(s[1])}</b></div>`).join('')}${it.note ? `<div class="ac-n">${esc(it.note)}</div>` : ''}</div></${it.href ? 'a' : 'div'}>`).join('')}</div>${b.note ? `<p class="note">${esc(b.note)}</p>` : ''}`;
       } else if (b.type === 'gallery') {
         closeList();
-        h += `<div ${anchor} class="gal">${b.items.map(it => `<figure class="gal-i"><img src="${esc(it.src)}" alt="${esc(it.name)}" loading="lazy"><figcaption>${esc(it.name)}</figcaption></figure>`).join('')}</div>${b.note ? `<p class="note">${esc(b.note)}</p>` : ''}`;
+        h += `<div ${anchor} class="gal${b.items.some(it => it.href) ? ' wide' : ''}">${b.items.map(it => `<figure class="gal-i">${it.href ? `<a href="${esc(ASSET(it.href))}" target="_blank" rel="noopener">` : ''}<img src="${esc(ASSET(it.src))}" alt="${esc(it.name)}" loading="lazy">${it.href ? '</a>' : ''}<figcaption>${esc(it.name)}</figcaption></figure>`).join('')}</div>${b.note ? `<p class="note">${esc(b.note)}</p>` : ''}`;
       }
     });
     closeList();
@@ -581,6 +582,8 @@
           </div></div>`;
       if (hasGraphs) h += `<h2>Stats at this growth</h2><div class="panel statpanel"><div class="gstats" id="gstats"></div></div>`;
       h += simpleView(s, gs);
+      const CONCEPT = { allosaurus: 1, deinosuchus: 1, tenontosaurus: 1, triceratops: 1, tyrannosaurus: 1 };
+      if (CONCEPT[s.id]) { const src = ASSET(`img/concept/${s.id}.webp`); h += `<h2>Concept art</h2><figure class="concept"><a href="${src}" target="_blank" rel="noopener"><img src="${src}" alt="${esc(s.name)} concept art" loading="lazy"></a><figcaption>Official concept art by Dondi. © Afterthought. Click to open in full size. More on the <a href="#/page/concept">Concept art</a> page.</figcaption></figure>`; }
       h += `<div class="adv-only">`;
       if (hasGraphs) h += `<div class="dtabs" role="tablist"><button data-tab="ov" class="${dinoTab === 'ov' ? 'on' : ''}">Overview</button><button data-tab="gr" class="${dinoTab === 'gr' ? 'on' : ''}">Graphs</button></div>`;
       h += `<div id="tab-ov"${hasGraphs && dinoTab === 'gr' ? ' hidden' : ''}>`;

@@ -876,3 +876,12 @@ a.ac { text-decoration: none; color: inherit; transition: border-color .15s; } a
 .gtip { position: fixed; z-index: 9999; padding: 8px 12px; font: 500 13px/1.45 'Roboto', 'Montserrat', sans-serif; color: #e8f6f8; background: rgba(5,14,18,.96); border: 1px solid #6ee4ec; box-shadow: 0 6px 18px rgba(0,0,0,.6); pointer-events: none; }
 .has-tip { cursor: help; }
 th.has-tip { cursor: pointer; }
+
+/* concept art */
+.gal.wide { grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); }
+.gal.wide .gal-i img { aspect-ratio: auto; object-fit: contain; background: #e9e6e1; }
+.gal-i a { display: block; }
+.concept { margin: 10px 0 18px; border: 1px solid rgba(143,230,242,.3); background: rgba(5,12,16,.7); }
+.concept img { display: block; width: 100%; height: auto; background: #e9e6e1; }
+.concept figcaption { padding: 8px 12px; font-size: 13px; color: #9fb3bd; }
+@media (max-width: 640px) { .gal.wide { grid-template-columns: 1fr; } }
