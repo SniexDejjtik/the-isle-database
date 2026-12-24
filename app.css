@@ -1142,20 +1142,16 @@ body.ae-theme .uv-strip-on { display: block; }
 .uv-x { position: absolute; top: 8px; right: 10px; background: none; border: 0; color: #d4bcff; font-size: 24px; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .uv-drawer { transition: none; } .uv-strip-on { animation: none; } }
 
-/* UV layer on/off switch on the lore page (only with the AE interface) */
-.uv-tgl-row { display: none; align-items: center; gap: 12px; padding: 0 16px 14px; }
+/* UV layer on/off button on the lore page (only with the AE interface) */
+.uv-tgl-row { display: none; align-items: center; flex-wrap: wrap; gap: 8px 12px; padding: 0 16px 14px; }
 body.ae-theme .uv-tgl-row { display: flex; }
-.uv-tgl { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; padding: 7px 14px; border: 1px solid rgba(180,140,255,.6); background: linear-gradient(90deg, rgba(120,70,230,.3), rgba(10,6,22,.4)); color: #e0ccff; font: 700 12px var(--mono); letter-spacing: .14em; }
-.uv-tgl i { width: 30px; height: 14px; border-radius: 8px; background: rgba(180,140,255,.25); position: relative; transition: background .2s; }
-.uv-tgl i::after { content: ""; position: absolute; top: 2px; left: 18px; width: 10px; height: 10px; border-radius: 50%; background: #c8a8ff; box-shadow: 0 0 8px #b48cff; transition: left .2s; }
+.uv-tgl { cursor: pointer; padding: 7px 14px; white-space: nowrap; border: 1px solid #3d8bff; background: #1f6fd1; color: #fff; font: 700 12px var(--mono); letter-spacing: .14em; box-shadow: 0 0 12px rgba(61,139,255,.55); }
 .uv-tgl-off { display: none; }
-.uv-tgl-row small { color: #9e8cc8; font-family: var(--mono); font-size: 11.5px; }
-body.uv-hide .uv-tgl { border-color: rgba(180,140,255,.3); background: rgba(20,14,40,.5); color: #9e8cc8; }
-body.uv-hide .uv-tgl i { background: rgba(120,110,150,.3); }
-body.uv-hide .uv-tgl i::after { left: 2px; background: #6d6390; box-shadow: none; }
+.uv-tgl-row small { color: #7fa3d6; font-family: var(--mono); font-size: 11.5px; }
+body.uv-hide .uv-tgl { background: #141c27; border-color: #3a4656; color: #7b8796; box-shadow: none; }
 body.uv-hide .uv-tgl-on { display: none; }
 body.uv-hide .uv-tgl-off { display: inline; }
 body.ae-theme.uv-hide .uvbox { display: none; }
-.ae-boot .uv-hid { display: none; color: #9e8cc8; font-weight: 700; }
+.ae-boot .uv-hid { display: none; color: #7b8796; font-weight: 700; }
 body.uv-hide .ae-boot .uv-vis { display: none; }
 body.uv-hide .ae-boot .uv-hid { display: inline; }

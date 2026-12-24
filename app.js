@@ -59,7 +59,7 @@
     if (!n) { lightbox(a.getAttribute('href'), im.alt); return; }
     openConcept(n, im.alt, CPACK ? im.src : null);
   });
-  const DATA_V = '202612240322'; // bumped on every update so browsers don't show old data
+  const DATA_V = '202612240324'; // bumped on every update so browsers don't show old data
   const load = (f) => cache[f] || (cache[f] = fetch('data/' + f + '?v=' + DATA_V).then(r => {
     if (!r.ok) throw new Error(f + ' ' + r.status);
     return r.json();
@@ -1415,10 +1415,10 @@
 AE Plug and Play BIOS Extension v1.0A   Copyright (C) AE Software, Inc.
 
 &gt; Access to Archive (7) ............................ OK
-&gt; Clearance level <span class="uv-off">3</span><span class="uv-on">7</span> ................................ VERIFIED
+&gt; Clearance level <span class="uv-off">3</span><span class="uv-on">5</span> ................................ VERIFIED
 &gt; Files found: LORE.DB, INCIDENT_REPORT#████, FILE_RECOVERY#█████
 &gt; Access to Global AE Research Database ............ <em class="uv-off">VERIFICATION REQUIRED</em><b class="uv-on uv-ok">ACCESS GRANTED</b><span class="uv-on">
-&gt; Classified layer ................................. <b class="uv-ok uv-vis">VISIBLE</b><b class="uv-hid">HIDDEN</b></span></pre><div class="uv-tgl-row"><button class="uv-tgl" type="button" aria-pressed="true"><i></i><span class="uv-tgl-on">UV layer: ON</span><span class="uv-tgl-off">UV layer: OFF</span></button><small>Show or hide the decrypted records on this page.</small></div></div><h1 class="ae-title">${esc(p.label)}</h1>` : `<h1>${esc(p.label)}</h1>`;
+&gt; Classified layer ................................. <b class="uv-ok uv-vis">VISIBLE</b><b class="uv-hid">HIDDEN</b></span></pre><div class="uv-tgl-row"><button class="uv-tgl" type="button"><span class="uv-tgl-on">UV LAYER: ON</span><span class="uv-tgl-off">UV LAYER: OFF</span></button><small>Show or hide the decrypted records on this page.</small></div></div><h1 class="ae-title">${esc(p.label)}</h1>` : `<h1>${esc(p.label)}</h1>`;
       if (id === 'migration' || id === 'migration-data') h += `<figure class="mapfig"><img src="img/ui/gateway-relief.webp" data-hi="img/ui/gateway-relief-hi.webp" alt="Map of Gateway" loading="lazy"><figcaption>Gateway, built from the game terrain (0.22.198), with buildings, roads and the dome from the map file. Scroll or pinch to zoom, drag to move.</figcaption></figure>`;
       if (id === 'food') { h += dietWidget(sp.species); app._after = () => wireDiet(sp.species); }
       if (id === 'aging') h += `<div class="panel prime-req">
