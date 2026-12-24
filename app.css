@@ -1122,3 +1122,8 @@ body.ae-theme .uv-in .aebox-bar { background: linear-gradient(90deg, #6a3fd1, #3
 body.ae-theme .uv-in::after { content: ""; display: block; clear: both; }
 .uv-in .uv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin: 10px 0 12px; }
 .uv-in .aebox { float: none !important; width: auto !important; max-width: none !important; margin: 0 !important; }
+.uv-note { padding: 6px 0 10px; border-bottom: 1px dashed rgba(180,140,255,.25); }
+.uv-note:last-child { border-bottom: 0; }
+.uv-note b { display: block; font: 700 13px var(--mono); letter-spacing: .08em; color: #d4bcff; text-shadow: 0 0 8px rgba(180,140,255,.5); margin-bottom: 4px; }
+.uv-note p { margin: 0; color: #e4d8ff; }
+.uv-spot { margin: 22px 0; }

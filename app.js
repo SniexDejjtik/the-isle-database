@@ -59,7 +59,7 @@
     if (!n) { lightbox(a.getAttribute('href'), im.alt); return; }
     openConcept(n, im.alt, CPACK ? im.src : null);
   });
-  const DATA_V = '202612240312'; // bumped on every update so browsers don't show old data
+  const DATA_V = '202612240319'; // bumped on every update so browsers don't show old data
   const load = (f) => cache[f] || (cache[f] = fetch('data/' + f + '?v=' + DATA_V).then(r => {
     if (!r.ok) throw new Error(f + ' ' + r.status);
     return r.json();
@@ -419,6 +419,37 @@
   };
   const iconize = (html) => html.replace(/(<[^>]*>)|([^<]+)/g, (m, tag, text) => tag ? tag : text.replace(MARK_RE, markSvg));
 
+
+  // ------------------------------------------------------------------ UV layer: lore notes that only show with the AE interface
+  const UVNOTES = {
+    'dino/tyrannosaurus': [['TREX.10-S.001 // INTRUDER', 'The first Rex AE recorded using infrasound. Its low calls sent Omniraptors into rally and panic calls and made a Kentrosaurus family abandon an injured member. A hidden frame in the INTRUDER report maps four candidate genes (HOXA11-AS, FOXP2, NOTCH1, TBX1) for a possible "atavistic reactivation".'], ['TYR.12 family // BARON, BOOG, PEEPS', 'A frame hidden inside the Triceratops file: adult 006 [BARON] brings back a crippled young Triceratops so that 004 [BOOG] and 001 [PEEPS] can practise hunting on it.']],
+    'dino/triceratops': [['TRIKE.032 // ATLAS and DUKE', 'Triceratops 2.1.5. After an infant died, 032 [ATLAS] started standing between his young DUKE and the water. No other Trike copied it, and AE marked the behaviour for replication. When ATLAS died, DUKE slept beside the body and later guarded it from scavengers.']],
+    'dino/kentrosaurus': [['MUT-01-733 // REABSORPTION', 'Kentrosaurus 0.2.2 was given the Reabsorption mutation: it takes up water by standing or lying in it. The same mutation is already a live Generic mutation in the game files.'], ['KENT.12 // the injected group', 'Five were injected near the Pit (grid O-03). 003 and 004 died, 004 in a broken cage while an EIP Quetzalcoatlus kept staff away. 001 and MAE had a young one, SOLO, which carries no chip because it was born on the island.']],
+    'dino/herrerasaurus': [['HRS.12-S.174 // AUGUSTUS', 'Herrerasaurus 0.1.2. The first one seen climbing trees. Every later Herrerasaurus was based on him, and he was moved to OLYMPUS and entombed.']],
+    'dino/stegosaurus': [['STEG.12-S.012 // SALT', 'Stegosaurus 3.1.1 that patrols between salt licks in the north. It travelled with ATLAS\'s Triceratops family, then with DUKE, and became the centre of a mixed group AE calls the M-PAK.']],
+    'dino/diabloceratops': [['DBL // TC-1393/1462', 'A hidden slide says the footage of Diabloceratops 0.1.2 comes only from trail cameras TC-1393 and TC-1462, mixed with satellite images. The raw footage stays in the archive.']],
+    'dino/omniraptor': [['OMNI.12-051.788.004 // DAKOTA', 'An Omniraptor that answered INTRUDER\'s infrasound with rally and panic calls. Its ID carries parent numbers, so it was probably born on the island, not in a lab.']],
+    'dino/deinosuchus': [['TCAM1835 // audio check', 'AE ran a sound analysis on a trail camera to rule out an earthquake, weather, humans or local animals as the cause of something strange. The same file holds real infrasound under 20 Hz.']],
+    'page/mutations': [['MUT-01-733', 'Reabsorption first appears in AE\'s own records: a memo for Kentrosaurus 0.2.2, file USGX-7574-C368. In the lore, mutations are injected, not random.']],
+    'page/migration-zones': [['GUTS // service tunnels', 'Monorail bases and GUTS tunnel ceilings are already placed in the Gateway map files. In the ERRANT-291 leak a worker dies after leaving "GUTS Access" towards OLYMPUS.']],
+    'page/migration': [['L1 1575.42 MHz', 'AE\'s chip tracking screen runs on 1575.42 MHz, the real GPS L1 frequency. Every injected animal carries a chip, and the screen marks dead ones in red.']],
+    'page/aging': [['ENTOMB // OLYMPUS', 'In the lore, AUGUSTUS was "moved to OLYMPUS and entombed". The game\'s Entomb system may be named after what AE does with its best specimens.']],
+    'page/upcoming': [['EIP QUETZALCOATLUS', 'A site directive by J. Hughes: four Quetzalcoatlus, one of them an EIP, were released outside the dome. Staff stay indoors unless none is within 2 km. Their calls sound like creaking branches.']],
+  };
+  function uvLock() { return '<div class="uv-lock"><b>▒▒ CLASSIFIED ▒▒</b><span>Something is written here in a layer you can\'t see. Some interfaces can read it.</span></div>'; }
+  function placeUV(parts) {
+    const key = parts.slice(0, 2).join('/');
+    const list = UVNOTES[key]; if (!list) return;
+    const box = document.createElement('div'); box.className = 'uvbox uv-spot';
+    box.innerHTML = uvLock() + `<div class="uv-in"><div class="uv-tag">UV LAYER // DECRYPTED BY AE INTERFACE</div>${list.map(n => `<div class="uv-note"><b>${esc(n[0])}</b><p>${esc(n[1])}</p></div>`).join('')}</div>`;
+    const heads = [...app.querySelectorAll('h2')].filter(h => !h.closest('.uvbox') && h.offsetParent !== null);
+    let seed = 0; for (const c of key) seed = (seed * 31 + c.charCodeAt(0)) >>> 0;
+    const hero = app.querySelector('.dhero');
+    if (key.startsWith('dino/') && hero) { const after = hero.nextElementSibling && hero.nextElementSibling.matches('.dstats, .tiles, .dtiles') ? hero.nextElementSibling : hero; after.after(box); }
+    else if (heads.length >= 2) { const i = 1 + seed % Math.max(1, heads.length - 1); heads[Math.min(i, heads.length - 1)].before(box); }
+    else app.appendChild(box);
+  }
+
   // ------------------------------------------------------------------ routes
   function route() {
     tblId = 0;
@@ -446,6 +477,7 @@
       wireTables(app);
       wireMapZoom(app);
       fillConcept(app);
+      placeUV(parts);
       if (app._after) { const f = app._after; app._after = null; f(); }
       if (!route._warm) { route._warm = 1; setTimeout(warmAll, 1500); }
       const b = params.get('b');
