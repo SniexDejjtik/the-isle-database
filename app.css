@@ -1176,3 +1176,6 @@ html.ae-theme::-webkit-scrollbar-corner, body.ae-theme ::-webkit-scrollbar-corne
 @supports not selector(::-webkit-scrollbar) { html.ae-theme { scrollbar-color: #1f6fd1 #04070a; } }
 .aehint-l { display: block; margin-top: 8px; font: 600 14px var(--mono); color: #8fc0ff; text-decoration: none; }
 .aehint-l:hover { color: #fff; text-decoration: underline; }
+.uv-drawer .uv-tag { padding-right: 40px; line-height: 1.6; }
+.uv-x { top: 10px !important; right: 12px !important; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(180,140,255,.45) !important; background: rgba(20,10,40,.8) !important; line-height: 1; }
+@media (max-width: 640px) { .uv-drawer .uv-tag { letter-spacing: .14em; font-size: 10px; } }
