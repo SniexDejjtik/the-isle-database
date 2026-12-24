@@ -1480,24 +1480,40 @@ AE Plug and Play BIOS Extension v1.0A   Copyright (C) AE Software, Inc.
     function term() {
       if (open) return; open = true;
       const o = document.createElement('div'); o.className = 'aeterm';
-      o.innerHTML = '<div class="aeterm-box" role="dialog" aria-label="AE Terminal"><button class="aeterm-x" aria-label="Close">×</button><pre></pre></div>';
+      o.innerHTML = '<div class="aeterm-box" role="dialog" aria-label="AE Terminal"><button class="aeterm-x" aria-label="Close">×</button><pre></pre><form class="aeterm-in" hidden autocomplete="off"><label>Password:</label><input type="password" spellcheck="false" autocapitalize="off" aria-label="Password"><button type="submit">ENTER</button></form></div>';
       document.body.appendChild(o);
-      const pre = o.querySelector('pre');
-      const lines = [
-        'Apollo Engineering Link System.683920', '', 'Starting Apollo Terminal System...', 'Loading modules ........ OK',
-        'User Authentication .... OK', '', 'AE TERMINAL BIOS v2.3', 'Initializing Apollo Operations environment', '',
-        '> ACCESS GRANTED', '', 'How to reach the real one (test branch):',
+      const pre = o.querySelector('pre'), form = o.querySelector('form'), inp = form.querySelector('input');
+      const known = ls.get('ae-unlocked') === '1';
+      const boot = ['Apollo Engineering Link System.683920', '', 'Starting Apollo Terminal System...', 'Loading modules ........ OK',
+        'Checking CPU, memory, storage, network ... OK', 'Starting User Authentication ...', ''];
+      const granted = ['', '> ACCESS GRANTED', '', 'AE TERMINAL BIOS v2.3', 'Initializing Apollo Operations environment', '',
+        'How to reach the real one (test branch):',
         ' 1. Join any server. While the AE globe spins on the loading screen, type  apollo',
         ' 2. Nothing? Press DELETE (not Backspace) and type  apollo  again.',
-        ' 3. Password:  ' + dec(P), ' 4. You have about 30 seconds before the game loads you in.', '',
+        ' 3. Enter the same password you just used here.', ' 4. You have about 30 seconds before the game loads you in.', '',
         'Commands inside: HELP  DIR  CD ..  CLEAR  DRIVES  EXIT', 'Drive D: holds logs, documents and communications.', '',
         'Fewer people knowing keeps it special. Please do not spoil it in public chats.', '',
         '> AE INTERFACE UNLOCKED', '  This database now runs on AE systems.', '  Use the AE button at the top to switch back and forth.', '', '[ESC] to close'];
-      const first = ls.get('ae-unlocked') !== '1';
-      ls.set('ae-unlocked', '1'); if (tbtn) tbtn.hidden = false; if (first) setTimeout(() => setTheme(true), 1800);
-      let i = 0;
-      const step = () => { if (!open) return; if (i < lines.length) { pre.textContent += lines[i++] + '\n'; setTimeout(step, i < 9 ? 90 : 45); } };
-      step();
+      const type = (lines, done, fast) => { let i = 0; const step = () => { if (!open) return; if (i < lines.length) { pre.textContent += lines[i++] + '\n'; pre.scrollTop = pre.scrollHeight; setTimeout(step, fast ? 40 : 90); } else if (done) done(); }; step(); };
+      let tries = 0;
+      const unlock = () => {
+        form.hidden = true;
+        type(granted, null, true);
+        const first = ls.get('ae-unlocked') !== '1';
+        ls.set('ae-unlocked', '1'); if (tbtn) tbtn.hidden = false; if (first) setTimeout(() => setTheme(true), 1800);
+      };
+      form.addEventListener('submit', ev => {
+        ev.preventDefault();
+        const v = inp.value.trim().toLowerCase(); inp.value = '';
+        if (v === dec(P)) { pre.textContent += 'Password: ' + '*'.repeat(v.length) + '\n'; unlock(); return; }
+        tries++;
+        pre.textContent += 'Password: ' + '*'.repeat(Math.max(1, v.length)) + '\n> ACCESS DENIED\n';
+        if (tries === 2) pre.textContent += '  HINT: it starts with  w  and ends with  islander\n';
+        if (tries >= 4) pre.textContent += '  HINT: watch Lightclaw\'s video about the AE terminal\n';
+        pre.scrollTop = pre.scrollHeight; inp.focus();
+      });
+      if (known) type(boot.concat(['Saved credentials found ... OK']), unlock);
+      else type(boot.concat(['> PASSWORD REQUIRED', '  HINT: two words written together, all lowercase.', '        It welcomes you to the island.', '']), () => { form.hidden = false; inp.focus(); });
       const close = () => { open = false; o.remove(); document.removeEventListener('keydown', esc); };
       const esc = e => { if (e.key === 'Escape') close(); };
       o.addEventListener('click', e => { if (e.target === o || e.target.closest('.aeterm-x')) close(); });
