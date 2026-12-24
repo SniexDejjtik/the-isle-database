@@ -1097,4 +1097,7 @@ body.ae-theme .bk-s, body.ae-theme .bk-e, body.ae-theme .bk-ch span { background
 @media (max-width: 860px) { :is(body.ae-theme, body.aelore) .ae-globe { right: 10px; bottom: 10px; width: 38vmin; opacity: .14; } }
 @media (prefers-reduced-motion: reduce) { :is(body.ae-theme, body.aelore) .ae-globe { display: none; } }
 body.mapmode .ae-globe { display: none !important; }
-:is(body.ae-theme, body.aelore) .layout, :is(body.ae-theme, body.aelore) header, :is(body.ae-theme, body.aelore) .gamebar, :is(body.ae-theme, body.aelore) .foot { position: relative; z-index: 1; }
+:is(body.ae-theme, body.aelore) .layout, :is(body.ae-theme, body.aelore) .foot { position: relative; z-index: 1; }
+
+/* long names in the first table column wrap on phones instead of pushing the other columns away */
+@media (max-width: 860px) { .tbl td:first-child { white-space: normal !important; min-width: 96px; max-width: 150px; word-break: break-word; } }
