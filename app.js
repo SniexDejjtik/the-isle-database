@@ -59,7 +59,7 @@
     if (!n) { lightbox(a.getAttribute('href'), im.alt); return; }
     openConcept(n, im.alt, CPACK ? im.src : null);
   });
-  const DATA_V = '202612240332'; // bumped on every update so browsers don't show old data
+  const DATA_V = '202612240336'; // bumped on every update so browsers don't show old data
   const load = (f) => cache[f] || (cache[f] = fetch('data/' + f + '?v=' + DATA_V).then(r => {
     if (!r.ok) throw new Error(f + ' ' + r.status);
     return r.json();
@@ -323,7 +323,7 @@
         closeList();
         h += `<div ${anchor} class="acards">${b.items.map(it => `<${it.href ? `a href="${esc(it.href)}"` : 'div'} class="ac">${it.img ? (it.bg ? `<div class="ac-pic" style="background-image:url(img/bg-${esc(it.bg)}.webp)"><img src="${esc(it.img)}" alt="${esc(it.name)}" loading="lazy"></div>` : `<img src="${esc(it.img)}" alt="${esc(it.name)}" loading="lazy">`) : `<div class="ac-noimg">No photo yet</div>`}<div class="ac-b"><div class="ac-h"><b>${esc(it.name)}</b><span class="ac-t">${esc(it.tag || '')}</span></div>${(it.stats || []).map(s => `<div class="ac-r"><span>${esc(s[0])}</span><b>${esc(s[1])}</b></div>`).join('')}${it.note ? `<div class="ac-n">${esc(it.note)}</div>` : ''}</div></${it.href ? 'a' : 'div'}>`).join('')}</div>${b.note ? `<p class="note">${esc(b.note)}</p>` : ''}`;
       } else if (b.type === 'uv') { closeList(); h += `<div class="uvbox"><div class="uv-lock"><b>▒▒ CLASSIFIED ▒▒</b><span>Something is written here in a layer you can't see. Some interfaces can read it.</span></div><div class="uv-in"><div class="uv-tag">UV LAYER // DECRYPTED BY AE INTERFACE</div>${blocks(b.blocks.filter(x => x.type !== 'infobox'), opts)}<div class="uv-grid">${blocks(b.blocks.filter(x => x.type === 'infobox'), opts)}</div></div></div>`;
-      } else if (b.type === 'aehint') { closeList(); h += `<div class="aehint"><div class="aehint-k">${esc(b.label)}</div><div class="aehint-t">${esc(b.text)}</div><div class="aehint-s">${iconize(esc(b.status))}</div></div>`;
+      } else if (b.type === 'aehint') { closeList(); h += `<div class="aehint"><div class="aehint-k">${esc(b.label)}</div><div class="aehint-t">${esc(b.text)}${b.link ? `<a class="aehint-l" href="${esc(b.link.u)}" target="_blank" rel="noopener">▶ ${esc(b.link.t)}</a>` : ''}</div><div class="aehint-s">${iconize(esc(b.status))}</div></div>`;
       } else if (b.type === 'infobox') {
         closeList();
         h += `<aside ${anchor} class="aebox"><div class="aebox-bar"><b>AE</b><span>${esc(b.title)}</span>${b.code ? `<i>${esc(b.code)}</i>` : ''}</div><a href="${esc(b.img)}" data-lbox class="aebox-img"><img src="${esc(b.img)}" alt="${esc(b.cap)}" loading="lazy"></a><div class="aebox-cap">${esc(b.cap)}</div><dl>${b.rows.map(r => `<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl></aside>`;
@@ -1474,7 +1474,7 @@ AE Plug and Play BIOS Extension v1.0A   Copyright (C) AE Software, Inc.
       const put = u => document.documentElement.style.setProperty('--ae-globe', `url("${u}")`);
       if (!CPACK) put('img/ae-globe.webp'); else load('page-lore.json').then(d => d && d.aeGlobe && put(d.aeGlobe)).catch(() => {}); };
     window.__aeGlobe = globe;
-    const setTheme = on => { if (on) globe(); document.body.classList.toggle('ae-theme', on); if (tbtn) tbtn.setAttribute('aria-pressed', on ? 'true' : 'false'); ls.set('ae-theme', on ? '1' : '0'); };
+    const setTheme = on => { if (on) globe(); document.body.classList.toggle('ae-theme', on); const de = document.documentElement; de.classList.toggle('ae-theme', on); de.style.overflowY = 'hidden'; void de.offsetHeight; de.style.overflowY = ''; if (tbtn) tbtn.setAttribute('aria-pressed', on ? 'true' : 'false'); ls.set('ae-theme', on ? '1' : '0'); };
     if (ls.get('ae-unlocked') === '1' && tbtn) { tbtn.hidden = false; if (ls.get('ae-theme') === '1') setTheme(true); }
     if (tbtn) tbtn.addEventListener('click', () => setTheme(!document.body.classList.contains('ae-theme')));
     const GUESS = 'eips|eip\nguts\napollo|ae|ap0ll0\ntartarus\nreplicate|replication\nevrima\ndondi|d0ndi\namarok\nvega\nsalt\nshirley\ndean\n683920\nhelp\nolympus|0lympus\nzanorak\npassword\nduke\natlas\npleashedawndiaddtawbosauwustothagamedawndi\nthe end is never\nmpak\nhope\n69420\nintruder\nphoenix|pheonix\nbaron|beron\nhelp_\nreplicator\n1234567\n*******\nmatriarch\nafterthought\nballs\nspongebob\nagustus\nboog\npeeps\ngateway\nollopa\nwelcome to the island\njc346\nanorak\naugustus'.split('\n').map(l => l.split('|'));
