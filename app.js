@@ -59,7 +59,7 @@
     if (!n) { lightbox(a.getAttribute('href'), im.alt); return; }
     openConcept(n, im.alt, CPACK ? im.src : null);
   });
-  const DATA_V = '202612240349'; // bumped on every update so browsers don't show old data
+  const DATA_V = '202612240352'; // bumped on every update so browsers don't show old data
   const load = (f) => cache[f] || (cache[f] = fetch('data/' + f + '?v=' + DATA_V).then(r => {
     if (!r.ok) throw new Error(f + ' ' + r.status);
     return r.json();
@@ -820,7 +820,7 @@
       const low = (row, mult, i) => fmt(num(row[i]) * mult, String(row[i]).includes('.') ? String(row[i]).split('.')[1].length : 0);
       if (gs.prime) { const p = gs.prime[gs.prime.length - 1]; rows += r('Elder Prime', p, null, null, null, 'pr') + r('Prime, lowest', ['after ' + (a ? a.prime.lowest : '')].concat(p.slice(1)), low(p, AGE.prime.hp, iHP), low(p, AGE.prime.sprint, iSp), low(p, AGE.prime.attack, iBf), 'pr dim'); }
       if (gs.frail) { const p = gs.frail[gs.frail.length - 1]; rows += r('Elder Frail', p, null, null, null, 'fr') + r('Frail, lowest', ['after ' + (a ? a.frail.lowest : '')].concat(p.slice(1)), low(p, AGE.frail.hp, iHP), low(p, AGE.frail.sprint, iSp), low(p, AGE.frail.attack, iBf), 'fr dim'); }
-      h += `<div class="panel scard"><h3>Growth stages</h3><table class="stbl"><thead><tr><th>Stage</th><th>Growth</th><th>Weight (kg)</th><th>HP</th><th>Sprint (km/h)</th><th>Bite force</th></tr></thead><tbody>${rows}</tbody></table>
+      h += `<div class="panel scard"><h3>Growth stages</h3><table class="stbl"><thead><tr><th>Stage</th><th>Growth</th><th>Weight (kg)</th><th>HP</th><th>Sprint (km/h)</th><th>Bite force</th></tr></thead><tbody>${rowsHtml}</tbody></table>
         <p class="note">Prime or Frail is decided at 75 %. When an elder gets old, HP, speed and bite drop, but the weight stays the same.</p></div>`;
     }
     // attacks used in game
@@ -1497,11 +1497,15 @@ AE Plug and Play BIOS Extension v1.0A   Copyright (C) AE Software, Inc.
       const rows = GUESS.map((g, i) => {
         const done = f.has(i), key = g[0];
         const reply = done ? (GMSG[key] || GMSG[g.find(v => GMSG[v])] || 'ACCESS DENIED.') : '';
-        return `<tr class="${done ? 'done' : ''}"><td class="n">${i + 1}</td><td>${esc(g.map(cap).join(' / '))}</td><td class="st">${done ? '✔ Tried' : 'Not tried'}</td><td class="rp">${esc(reply)}</td></tr>`;
-      }).join('');
-      o.innerHTML = `<div class="aesheet-box" role="dialog" aria-label="Community guess sheet"><div class="aesheet-top"><b>COMMUNITY_GUESSES</b><span>${f.size}/${GUESS.length} tried</span><button class="aesheet-x" aria-label="Close">×</button></div>
+        return `<tr class="${done ? 'done' : ''}"><td class="n">#</td><td>${esc(g.map(cap).join(' / '))}</td><td class="st">${done ? '✔ Tried' : 'Not tried'}</td><td class="rp">${esc(reply)}</td></tr>`;
+      });
+      const ok = ls.get('ae-unlocked') === '1';
+      rows.splice(30, 0, `<tr class="${ok ? 'done win' : ''}"><td class="n">#</td><td>${esc(cap(dec(P)))}</td><td class="st">${ok ? '✔ ACCESS GRANTED' : 'Not tried'}</td><td class="rp">${ok ? 'This was the one.' : ''}</td></tr>`);
+      const tried = f.size + (ok ? 1 : 0), total = GUESS.length + 1;
+      const rowsHtml = rows.map((r, i) => r.replace('<td class="n">#</td>', `<td class="n">${i + 1}</td>`)).join('');
+      o.innerHTML = `<div class="aesheet-box" role="dialog" aria-label="Community guess sheet"><div class="aesheet-top"><b>COMMUNITY_GUESSES</b><span>${tried}/${total} tried</span><button class="aesheet-x" aria-label="Close">×</button></div>
         <div class="aesheet-notes"><p><b>Notes</b> Make sure to test with and without caps, like this: LORE … lore … Lore. It may be different for each person. It was shown to be 4 digits (potentially 5): wrong, that was only for the showcase.</p><p><b>How to access the password screen</b> Type <code>apollo</code> when loading into a server while the globe is spinning. On this site: type it anywhere, then try the guesses in the password box.</p></div>
-        <div class="aesheet-grid"><table><thead><tr><th class="n"></th><th>A · Guess</th><th>B · Status</th><th>C · Terminal reply</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+        <div class="aesheet-grid"><table><thead><tr><th class="n"></th><th>A · Guess</th><th>B · Status</th><th>C · Terminal reply</th></tr></thead><tbody>${rowsHtml}</tbody></table></div></div>`;
       document.body.appendChild(o);
       const close = () => { o.remove(); document.removeEventListener('keydown', k, true); };
       const k = e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };

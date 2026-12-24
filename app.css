@@ -1211,3 +1211,4 @@ body.ae-theme .lbox-x { border-color: #3d8bff !important; color: #8fc0ff !import
 .aesheet th { color: #5f6368 !important; font: 500 12px Roboto, Arial, sans-serif !important; letter-spacing: .02em !important; text-transform: none !important; background: #f1f3f4 !important; }
 .aesheet tr:hover td { background: #e8f0fe; }
 .aesheet td { color: #202124; }
+.aesheet tr.win td { background: #e6f4ea !important; font-weight: 700; }
