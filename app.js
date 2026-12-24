@@ -59,7 +59,7 @@
     if (!n) { lightbox(a.getAttribute('href'), im.alt); return; }
     openConcept(n, im.alt, CPACK ? im.src : null);
   });
-  const DATA_V = '202612240320'; // bumped on every update so browsers don't show old data
+  const DATA_V = '202612240322'; // bumped on every update so browsers don't show old data
   const load = (f) => cache[f] || (cache[f] = fetch('data/' + f + '?v=' + DATA_V).then(r => {
     if (!r.ok) throw new Error(f + ' ' + r.status);
     return r.json();
@@ -437,6 +437,12 @@
     'page/upcoming': [['EIP QUETZALCOATLUS', 'A site directive by J. Hughes: four Quetzalcoatlus, one of them an EIP, were released outside the dome. Staff stay indoors unless none is within 2 km. Their calls sound like creaking branches.']],
   };
   function uvLock() { return '<div class="uv-lock"><b>▒▒ CLASSIFIED ▒▒</b><span>Something is written here in a layer you can\'t see. Some interfaces can read it.</span></div>'; }
+  try { if (localStorage.getItem('uv-lore') === 'off') document.body.classList.add('uv-hide'); } catch (e) {}
+  document.addEventListener('click', e => {
+    const t = e.target.closest('.uv-tgl'); if (!t) return;
+    const off = document.body.classList.toggle('uv-hide');
+    try { localStorage.setItem('uv-lore', off ? 'off' : 'on'); } catch (er) {}
+  });
   function uvDrawer(list) {
     let d = document.getElementById('uvDrawer');
     if (!d) {
@@ -1412,7 +1418,7 @@ AE Plug and Play BIOS Extension v1.0A   Copyright (C) AE Software, Inc.
 &gt; Clearance level <span class="uv-off">3</span><span class="uv-on">7</span> ................................ VERIFIED
 &gt; Files found: LORE.DB, INCIDENT_REPORT#████, FILE_RECOVERY#█████
 &gt; Access to Global AE Research Database ............ <em class="uv-off">VERIFICATION REQUIRED</em><b class="uv-on uv-ok">ACCESS GRANTED</b><span class="uv-on">
-&gt; Classified layer ................................. <b class="uv-ok">VISIBLE</b></span></pre></div><h1 class="ae-title">${esc(p.label)}</h1>` : `<h1>${esc(p.label)}</h1>`;
+&gt; Classified layer ................................. <b class="uv-ok uv-vis">VISIBLE</b><b class="uv-hid">HIDDEN</b></span></pre><div class="uv-tgl-row"><button class="uv-tgl" type="button" aria-pressed="true"><i></i><span class="uv-tgl-on">UV layer: ON</span><span class="uv-tgl-off">UV layer: OFF</span></button><small>Show or hide the decrypted records on this page.</small></div></div><h1 class="ae-title">${esc(p.label)}</h1>` : `<h1>${esc(p.label)}</h1>`;
       if (id === 'migration' || id === 'migration-data') h += `<figure class="mapfig"><img src="img/ui/gateway-relief.webp" data-hi="img/ui/gateway-relief-hi.webp" alt="Map of Gateway" loading="lazy"><figcaption>Gateway, built from the game terrain (0.22.198), with buildings, roads and the dome from the map file. Scroll or pinch to zoom, drag to move.</figcaption></figure>`;
       if (id === 'food') { h += dietWidget(sp.species); app._after = () => wireDiet(sp.species); }
       if (id === 'aging') h += `<div class="panel prime-req">
