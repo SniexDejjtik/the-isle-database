@@ -1101,3 +1101,24 @@ body.mapmode .ae-globe { display: none !important; }
 
 /* long names in the first table column wrap on phones instead of pushing the other columns away */
 @media (max-width: 860px) { .tbl td:first-child { white-space: normal !important; min-width: 96px; max-width: 150px; word-break: break-word; } }
+
+/* UV layer: hidden records that only show with the AE interface */
+.uv-on { display: none; }
+body.ae-theme .uv-on { display: inline; }
+body.ae-theme .uv-off { display: none; }
+.ae-boot b.uv-ok { color: #4ef0a0; font-weight: 700; text-shadow: 0 0 8px rgba(78,240,160,.55); }
+.uvbox { margin: 14px 0 24px; }
+.uv-lock { display: flex; flex-direction: column; gap: 6px; padding: 22px 20px; border: 1px dashed rgba(180,140,255,.35); background: repeating-linear-gradient(135deg, rgba(180,140,255,.05) 0 10px, transparent 10px 20px); color: var(--muted); font-family: var(--mono); }
+.uv-lock b { color: rgba(190,160,255,.75); letter-spacing: .2em; }
+.uv-in { display: none; }
+body.ae-theme .uv-lock { display: none; }
+body.ae-theme .uv-in { display: block; position: relative; padding: 16px 18px 6px; border: 1px solid rgba(180,140,255,.55); background: radial-gradient(ellipse at 20% 0%, rgba(150,100,255,.14), transparent 60%), rgba(10,6,22,.55); box-shadow: 0 0 22px rgba(150,100,255,.22), inset 0 0 30px rgba(150,100,255,.08); animation: uvIn .9s ease-out; }
+body.ae-theme .uv-in p, body.ae-theme .uv-in dd { color: #e4d8ff; }
+body.ae-theme .uv-in .aebox { border-color: rgba(180,140,255,.6) !important; }
+body.ae-theme .uv-in .aebox-bar { background: linear-gradient(90deg, #6a3fd1, #3d2a7a) !important; }
+.uv-tag { font: 700 11px var(--mono); letter-spacing: .22em; color: #c8a8ff; text-shadow: 0 0 8px rgba(180,140,255,.7); margin-bottom: 10px; }
+@keyframes uvIn { from { opacity: 0; filter: blur(4px) hue-rotate(40deg); } to { opacity: 1; filter: none; } }
+@media (prefers-reduced-motion: reduce) { body.ae-theme .uv-in { animation: none; } }
+body.ae-theme .uv-in::after { content: ""; display: block; clear: both; }
+.uv-in .uv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin: 10px 0 12px; }
+.uv-in .aebox { float: none !important; width: auto !important; max-width: none !important; margin: 0 !important; }

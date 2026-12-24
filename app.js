@@ -59,7 +59,7 @@
     if (!n) { lightbox(a.getAttribute('href'), im.alt); return; }
     openConcept(n, im.alt, CPACK ? im.src : null);
   });
-  const DATA_V = '202612240247'; // bumped on every update so browsers don't show old data
+  const DATA_V = '202612240312'; // bumped on every update so browsers don't show old data
   const load = (f) => cache[f] || (cache[f] = fetch('data/' + f + '?v=' + DATA_V).then(r => {
     if (!r.ok) throw new Error(f + ' ' + r.status);
     return r.json();
@@ -322,6 +322,7 @@
       } else if (b.type === 'cards') {
         closeList();
         h += `<div ${anchor} class="acards">${b.items.map(it => `<${it.href ? `a href="${esc(it.href)}"` : 'div'} class="ac">${it.img ? (it.bg ? `<div class="ac-pic" style="background-image:url(img/bg-${esc(it.bg)}.webp)"><img src="${esc(it.img)}" alt="${esc(it.name)}" loading="lazy"></div>` : `<img src="${esc(it.img)}" alt="${esc(it.name)}" loading="lazy">`) : `<div class="ac-noimg">No photo yet</div>`}<div class="ac-b"><div class="ac-h"><b>${esc(it.name)}</b><span class="ac-t">${esc(it.tag || '')}</span></div>${(it.stats || []).map(s => `<div class="ac-r"><span>${esc(s[0])}</span><b>${esc(s[1])}</b></div>`).join('')}${it.note ? `<div class="ac-n">${esc(it.note)}</div>` : ''}</div></${it.href ? 'a' : 'div'}>`).join('')}</div>${b.note ? `<p class="note">${esc(b.note)}</p>` : ''}`;
+      } else if (b.type === 'uv') { closeList(); h += `<div class="uvbox"><div class="uv-lock"><b>▒▒ CLASSIFIED ▒▒</b><span>Something is written here in a layer you can't see. Some interfaces can read it.</span></div><div class="uv-in"><div class="uv-tag">UV LAYER // DECRYPTED BY AE INTERFACE</div>${blocks(b.blocks.filter(x => x.type !== 'infobox'), opts)}<div class="uv-grid">${blocks(b.blocks.filter(x => x.type === 'infobox'), opts)}</div></div></div>`;
       } else if (b.type === 'aehint') { closeList(); h += `<div class="aehint"><div class="aehint-k">${esc(b.label)}</div><div class="aehint-t">${esc(b.text)}</div><div class="aehint-s">${iconize(esc(b.status))}</div></div>`;
       } else if (b.type === 'infobox') {
         closeList();
@@ -1362,9 +1363,10 @@
 AE Plug and Play BIOS Extension v1.0A   Copyright (C) AE Software, Inc.
 
 &gt; Access to Archive (7) ............................ OK
-&gt; Clearance level 3 ................................ VERIFIED
+&gt; Clearance level <span class="uv-off">3</span><span class="uv-on">7</span> ................................ VERIFIED
 &gt; Files found: LORE.DB, INCIDENT_REPORT#████, FILE_RECOVERY#█████
-&gt; Access to Global AE Research Database ............ <em>VERIFICATION REQUIRED</em></pre></div><h1 class="ae-title">${esc(p.label)}</h1>` : `<h1>${esc(p.label)}</h1>`;
+&gt; Access to Global AE Research Database ............ <em class="uv-off">VERIFICATION REQUIRED</em><b class="uv-on uv-ok">ACCESS GRANTED</b><span class="uv-on">
+&gt; Classified layer ................................. <b class="uv-ok">VISIBLE</b></span></pre></div><h1 class="ae-title">${esc(p.label)}</h1>` : `<h1>${esc(p.label)}</h1>`;
       if (id === 'migration' || id === 'migration-data') h += `<figure class="mapfig"><img src="img/ui/gateway-relief.webp" data-hi="img/ui/gateway-relief-hi.webp" alt="Map of Gateway" loading="lazy"><figcaption>Gateway, built from the game terrain (0.22.198), with buildings, roads and the dome from the map file. Scroll or pinch to zoom, drag to move.</figcaption></figure>`;
       if (id === 'food') { h += dietWidget(sp.species); app._after = () => wireDiet(sp.species); }
       if (id === 'aging') h += `<div class="panel prime-req">
