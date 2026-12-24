@@ -1046,3 +1046,5 @@ body:not(.w-adult) .fc-basic .wv-adult, body.w-adult .fc-basic .wv-prime { displ
 .wswitch .seg button[data-w="prime"].on { color: #05090c; background: #e8b84a; border-color: #e8b84a; }
 .wswitch small { color: var(--muted); font-size: 13px; }
 body.ae-theme .wswitch > span { font-family: ui-monospace, Consolas, monospace; color: #cfe2ff; }
+.fc-basic span.gold { color: #e8b84a; }
+.fc-basic span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
