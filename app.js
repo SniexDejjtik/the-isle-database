@@ -59,7 +59,7 @@
     if (!n) { lightbox(a.getAttribute('href'), im.alt); return; }
     openConcept(n, im.alt, CPACK ? im.src : null);
   });
-  const DATA_V = '202612240338'; // bumped on every update so browsers don't show old data
+  const DATA_V = '202612240339'; // bumped on every update so browsers don't show old data
   const load = (f) => cache[f] || (cache[f] = fetch('data/' + f + '?v=' + DATA_V).then(r => {
     if (!r.ok) throw new Error(f + ' ' + r.status);
     return r.json();
@@ -492,6 +492,8 @@
     document.body.classList.toggle('mapmode', parts[0] === 'page' && parts[1] === 'map');
     document.body.classList.toggle('aelore', parts[0] === 'page' && parts[1] === 'lore');
     if (parts[0] === 'page' && parts[1] === 'lore' && window.__aeGlobe) window.__aeGlobe();
+    clearTimeout(route._vt);
+    if (parts[0] === 'page' && parts[1] === 'lore') route._vt = setTimeout(() => { const l = document.querySelector('.aehint-l'); if (l) l.classList.add('show'); }, 120000);
     p.then(html => {
       app.innerHTML = iconize(html);
       wireTables(app);

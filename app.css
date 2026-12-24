@@ -1179,3 +1179,5 @@ html.ae-theme::-webkit-scrollbar-corner, body.ae-theme ::-webkit-scrollbar-corne
 .uv-drawer .uv-tag { padding-right: 40px; line-height: 1.6; }
 .uv-x { top: 10px !important; right: 12px !important; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(180,140,255,.45) !important; background: rgba(20,10,40,.8) !important; line-height: 1; }
 @media (max-width: 640px) { .uv-drawer .uv-tag { letter-spacing: .14em; font-size: 10px; } }
+.aehint-l { display: none !important; }
+.aehint-l.show { display: block !important; animation: uvIn .8s ease-out; }
