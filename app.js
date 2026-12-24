@@ -59,7 +59,7 @@
     if (!n) { lightbox(a.getAttribute('href'), im.alt); return; }
     openConcept(n, im.alt, CPACK ? im.src : null);
   });
-  const DATA_V = '202612240110'; // bumped on every update so browsers don't show old data
+  const DATA_V = '202612240117'; // bumped on every update so browsers don't show old data
   const load = (f) => cache[f] || (cache[f] = fetch('data/' + f + '?v=' + DATA_V).then(r => {
     if (!r.ok) throw new Error(f + ' ' + r.status);
     return r.json();
@@ -467,6 +467,16 @@
   // ------------------------------------------------------------------ cards
   const DIETS = [['carnivore', 'Carnivores'], ['herbivore', 'Herbivores'], ['omnivore', 'Omnivores'], ['ai', 'AI only']];
   const dietOf = (s) => s.playable ? dietClass(s.diet) : 'ai';
+  let wMode = 'prime';
+  try { wMode = localStorage.getItem('w-mode') === 'adult' ? 'adult' : 'prime'; } catch (e) {}
+  document.body.classList.toggle('w-adult', wMode === 'adult');
+  document.addEventListener('click', e => {
+    const b = e.target.closest('.wswitch button[data-w]'); if (!b) return;
+    wMode = b.dataset.w; try { localStorage.setItem('w-mode', wMode); } catch (er) {}
+    document.body.classList.toggle('w-adult', wMode === 'adult');
+    document.querySelectorAll('.wswitch button[data-w]').forEach(x => x.classList.toggle('on', x.dataset.w === wMode));
+  });
+
   // card background by habitat first, then diet
   const bgFor = (name, terrain, diet, playable) => {
     if (terrain === 'volant' || name === 'Pterodactylus') return 'slate';
@@ -489,7 +499,7 @@
     const front = `<div class="fc-face fc-front" data-go="${s.id}">${top}${flipBtn(false)}
       <div class="fc-pic" style="background-image:url(img/bg-${bgFor(s.name, s.terrain, s.diet, s.playable)}.webp)">${pic}</div>
       <div class="fc-basic">
-        <div><span>Adult weight</span><b>${esc(g['HP / Weight / Blood adult'] || '–')} kg</b></div>
+        ${g['HP Prime 100 %'] ? `<div class="wv-prime"><span>Prime weight <i class="wtag">PRIME</i></span><b class="gold">${esc(g['HP Prime 100 %'])} kg</b></div>` : ''}<div class="${g['HP Prime 100 %'] ? 'wv-adult' : ''}"><span>Adult weight</span><b>${esc(g['HP / Weight / Blood adult'] || '–')} kg</b></div>
         <div><span>Full growth</span><b>${growth}</b></div>
         <div><span>Sprint</span><b>${esc(g['Sprint'] || '–')} km/h</b></div>
         <div><span>${s.ability ? 'Ability' : 'Habitat'}</span><b class="cap">${esc(s.ability || s.terrain || '–')}</b></div>
@@ -521,8 +531,9 @@
     });
   }
 
+  const WSWITCH = () => `<div class="wswitch"><span>Weight on the cards</span><div class="seg"><button data-w="prime" class="${wMode === 'prime' ? 'on' : ''}">Prime</button><button data-w="adult" class="${wMode === 'adult' ? 'on' : ''}">Adult</button></div><small>Prime is the strongest elder at 100 %. Adult is the weight when growth reaches 100 %.</small></div>`;
   function dietSections(list) {
-    return DIETS.map(([k, label]) => {
+    return WSWITCH() + DIETS.map(([k, label]) => {
       const l = list.filter(s => dietOf(s) === k);
       if (!l.length) return '';
       return `<div class="diet-head" style="--c:${dietColor(k)}"><h2>${label}</h2><span>${l.length} species</span></div><div class="grid">${l.map(speciesCard).join('')}</div>`;
@@ -644,7 +655,7 @@
       if (hasGraphs) h += `<h2>Stats at this growth</h2><div class="panel statpanel"><div class="gstats" id="gstats"></div></div>`;
       h += simpleView(s, gs);
       const CEXTRA = { maiasaura: ['troodon'] };
-      if (CONCEPT.has(s.id)) { const src = `img/concept/${cid(s.id)}.webp`; h += `<h2>Concept art</h2><figure class="concept"><a href="${src}" data-lbox><img src="${CPACK ? '' : `img/concept/t/${cid(s.id)}.webp`}" data-concept="${cid(s.id)}" alt="${esc(s.name)} concept art" loading="lazy"></a><figcaption>Official concept art by Dondi. © Afterthought. Click to see it bigger. More on the <a href="#/page/concept">Concept art</a> page.</figcaption></figure>`; (CEXTRA[s.id] || []).forEach(n => { h += `<figure class="concept"><a href="img/concept/${n}.webp" data-lbox><img src="${CPACK ? '' : `img/concept/t/${n}.webp`}" data-concept="${n}" alt="${esc(s.name)} concept art" loading="lazy"></a></figure>`; }); }
+      if (CONCEPT.has(s.id)) { const src = `img/concept/${cid(s.id)}.webp`; h += `<details class="cdet"><summary><span>Concept art</span><i>Click to show</i></summary><figure class="concept"><a href="${src}" data-lbox><img src="${CPACK ? '' : `img/concept/t/${cid(s.id)}.webp`}" data-concept="${cid(s.id)}" alt="${esc(s.name)} concept art" loading="lazy"></a><figcaption>Official concept art by Dondi. © Afterthought. Click to see it bigger. More on the <a href="#/page/concept">Concept art</a> page.</figcaption></figure>`; (CEXTRA[s.id] || []).forEach(n => { h += `<figure class="concept"><a href="img/concept/${n}.webp" data-lbox><img src="${CPACK ? '' : `img/concept/t/${n}.webp`}" data-concept="${n}" alt="${esc(s.name)} concept art" loading="lazy"></a></figure>`; }); h += `</details>`; }
       h += `<div class="adv-only">`;
       if (hasGraphs) h += `<div class="dtabs" role="tablist"><button data-tab="ov" class="${dinoTab === 'ov' ? 'on' : ''}">Overview</button><button data-tab="gr" class="${dinoTab === 'gr' ? 'on' : ''}">Graphs</button></div>`;
       h += `<div id="tab-ov"${hasGraphs && dinoTab === 'gr' ? ' hidden' : ''}>`;
@@ -795,10 +806,10 @@
     let g = '';
     yt.forEach(v => { g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" class="gl"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end">${short(v)}</text>`; });
     xt.forEach(v => { g += `<text x="${X(v)}" y="${H - B + 18}" text-anchor="middle">${o.xfmt ? o.xfmt(v) : v}</text>`; });
-    (o.bands || []).forEach(b => { g += `<rect x="${X(b[0])}" y="${T}" width="${X(b[1]) - X(b[0])}" height="${H - T - B}" class="band"/>`; });
+    (o.bands || []).forEach(b => { g += `<rect x="${X(b[0])}" y="${T}" width="${X(b[1]) - X(b[0])}" height="${H - T - B}" class="band"/><text x="${(X(b[0]) + X(b[1])) / 2}" y="${T + 13}" text-anchor="middle" class="band-t">ELDER</text>`; });
     o.series.forEach(s => {
       const d = s.pts.map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join('');
-      g += `<path d="${d}" fill="none" stroke="${s.color}" style="color:${s.color}" stroke-width="2.4" stroke-linejoin="round"${s.dash ? ' stroke-dasharray="6 4"' : ''}/>`;
+      g += `<path d="${d}" class="ser s-${String(s.name).toLowerCase()}" fill="none" stroke="${s.color}" style="color:${s.color}" stroke-width="2.4" stroke-linejoin="round"${s.dash ? ' stroke-dasharray="6 4"' : ''}/>`;
     });
     const data = encodeURIComponent(JSON.stringify({ x0, x1, y0, y1, W, H, L, R, T, B, s: o.series.map(s => ({ n: s.name, c: s.color, p: s.pts })), u: o.unit || '', xl: o.xlabel || '' , xf: o.xkind || 'pct' }));
     return `<div class="chart"><div class="chart-h"><h4>${o.icon ? hexIcon(o.icon) : ''}${esc(o.title)}</h4>${o.unit ? `<span>${esc(o.unit)}</span>` : ''}</div>
@@ -807,36 +818,55 @@
   }
 
   function wireCharts(root) {
+    const groups = new Map();
     root.querySelectorAll('[data-chart]').forEach(el => {
       const d = JSON.parse(decodeURIComponent(el.dataset.chart));
       const svg = el.querySelector('svg'), line = svg.querySelector('.hover-l'), tip = el.querySelector('.tip');
+      const NS = 'http://www.w3.org/2000/svg';
+      const X = v => d.L + (v - d.x0) / (d.x1 - d.x0) * (d.W - d.L - d.R), Y = v => d.T + (1 - (v - d.y0) / (d.y1 - d.y0)) * (d.H - d.T - d.B);
+      const dots = d.s.map(s => { const c = document.createElementNS(NS, 'circle'); c.setAttribute('r', '4.5'); c.setAttribute('class', 'hover-d s-' + s.n.toLowerCase()); c.style.display = 'none'; c.style.fill = s.c; svg.appendChild(c); return c; });
+      const xlab = document.createElementNS(NS, 'text'); xlab.setAttribute('class', 'hover-x'); xlab.setAttribute('text-anchor', 'middle'); xlab.style.display = 'none'; svg.appendChild(xlab);
+      const hide = () => { line.style.display = 'none'; tip.hidden = true; dots.forEach(c => c.style.display = 'none'); xlab.style.display = 'none'; el.classList.remove('hov'); };
+      const show = (xv, main) => {
+        if (xv < d.x0 - 1 || xv > d.x1 + 1) { hide(); return; }
+        let near = null;
+        const hits = d.s.map(s => {
+          let best = null; s.p.forEach(p => { if (!best || Math.abs(p[0] - xv) < Math.abs(best[0] - xv)) best = p; });
+          if (!best || Math.abs(best[0] - xv) > (d.x1 - d.x0) * 0.03) return null;
+          if (near == null || Math.abs(best[0] - xv) < Math.abs(near - xv)) near = best[0];
+          return best;
+        });
+        if (near == null) { hide(); return; }
+        const lx = X(near);
+        line.setAttribute('x1', lx); line.setAttribute('x2', lx); line.style.display = '';
+        hits.forEach((p, i) => { const c = dots[i]; if (!p) { c.style.display = 'none'; return; } c.setAttribute('cx', X(p[0])); c.setAttribute('cy', Y(p[1])); c.style.display = ''; });
+        const head = d.xf === 'time' ? hm(near) + ' after 100 %' : near + ' % growth';
+        xlab.textContent = d.xf === 'time' ? hm(near) : near + ' %'; xlab.setAttribute('x', lx); xlab.setAttribute('y', d.H - d.B + 18); xlab.style.display = '';
+        const u = d.u ? ' ' + esc(d.u) : '';
+        const rows = hits.map((p, i) => p ? `<div><i style="background:${d.s[i].c}" class="s-${d.s[i].n.toLowerCase()}"></i>${esc(d.s[i].n)} <b>${fmt(p[1], p[1] >= 100 ? 0 : p[1] >= 10 ? 1 : 3)}${u}</b></div>` : '').join('');
+        tip.innerHTML = (main ? `<div class="tip-h">${head}</div>` : '') + rows;
+        tip.classList.toggle('tip-mini', !main);
+        tip.hidden = false; el.classList.add('hov');
+        const r = svg.getBoundingClientRect(), left = lx / d.W * r.width;
+        let tl = left + 12;
+        if (tl + tip.offsetWidth > r.width) tl = Math.max(0, left - tip.offsetWidth - 12);
+        tip.style.left = tl + 'px';
+      };
+      const ctl = { el, d, show, hide };
+      const key = (el.closest('.charts') || root);
+      const gk = d.xf;
+      if (!groups.has(key)) groups.set(key, {});
+      const g = groups.get(key); (g[gk] = g[gk] || []).push(ctl);
       const move = (ev) => {
         const r = svg.getBoundingClientRect();
         const px = (ev.clientX - r.left) / r.width * d.W;
         const xv = d.x0 + (px - d.L) / (d.W - d.L - d.R) * (d.x1 - d.x0);
-        if (xv < d.x0 - 1 || xv > d.x1 + 1) { leave(); return; }
-        let near = null;
-        const rows = d.s.map(s => {
-          let best = null; s.p.forEach(p => { if (!best || Math.abs(p[0] - xv) < Math.abs(best[0] - xv)) best = p; });
-          if (best && Math.abs(best[0] - xv) > (d.x1 - d.x0) * 0.03) return '';
-          if (best && (!near || Math.abs(best[0] - xv) < Math.abs(near - xv))) near = best[0];
-          return best ? `<div><i style="background:${s.c}"></i>${esc(s.n)} <b>${fmt(best[1], best[1] >= 100 ? 0 : best[1] >= 10 ? 1 : 3)}</b></div>` : '';
-        }).join('');
-        if (near == null) { leave(); return; }
-        const lx = d.L + (near - d.x0) / (d.x1 - d.x0) * (d.W - d.L - d.R);
-        line.setAttribute('x1', lx); line.setAttribute('x2', lx); line.style.display = '';
-        const head = d.xf === 'time' ? hm(near) + ' after 100 %' : near + ' % growth';
-        tip.innerHTML = `<div class="tip-h">${head}</div>${rows}`;
-        tip.hidden = false;
-        const left = lx / d.W * r.width;
-        tip.style.left = Math.min(Math.max(left + 12, 0), r.width - tip.offsetWidth - 4) + 'px';
-        if (left + 12 + tip.offsetWidth > r.width) tip.style.left = Math.max(0, left - tip.offsetWidth - 12) + 'px';
+        g[gk].forEach(c => c.show(xv, c === ctl));
       };
-      const leave = () => { line.style.display = 'none'; tip.hidden = true; };
       el.addEventListener('mousemove', move);
       el.addEventListener('touchstart', e => move(e.touches[0]), { passive: true });
       el.addEventListener('touchmove', e => move(e.touches[0]), { passive: true });
-      el.addEventListener('mouseleave', leave);
+      el.addEventListener('mouseleave', () => g[gk].forEach(c => c.hide()));
     });
   }
 
@@ -858,8 +888,8 @@
       ['Pack value', 'Pack value', '', 'pack'],
       ['Night vision range', 'Night vision range', '', 'eye'],
     ];
-    let out = `<p class="note">Each line shows how a stat grows from hatchling to 100 %. Up to 75 % every dinosaur is the same; after that the line splits into <b style="color:${C_PRIME}">Prime</b> and <b style="color:${C_FRAIL}">Frail</b> elders. Move over a chart to read the exact values.</p>
-      <div class="legend"><span><i style="background:${C_GROW}"></i>Growing (1 to 75 %)</span><span><i style="background:${C_PRIME}"></i>Elder Prime</span><span><i style="background:${C_FRAIL}"></i>Elder Frail</span></div><div class="charts">`;
+    let out = `<p class="note">Each line shows how a stat grows from hatchling to 100 %. Up to 75 % every dinosaur is the same; after that the line splits into <b style="color:${C_PRIME}">Prime</b> and <b style="color:${C_FRAIL}">Frail</b> elders. Move the mouse over any chart: a line follows it on every chart at once, so you can read all stats for the same growth stage.</p>
+      <div class="legend"><span><i class="s-growing" style="background:${C_GROW}"></i>Growing (1 to 75 %)</span><span><i class="s-prime" style="background:${C_PRIME}"></i>Elder Prime</span><span><i class="s-frail" style="background:${C_FRAIL}"></i>Elder Frail</span></div><div class="charts">`;
     WANT.forEach(([key, title, unit, icon]) => {
       const i = head.indexOf(key); if (i < 0) return;
       const base = col(gs.base, i), prime = gs.prime ? col(gs.prime, i) : [], frail = gs.frail ? col(gs.frail, i) : [];
