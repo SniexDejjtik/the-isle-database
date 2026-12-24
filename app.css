@@ -1093,8 +1093,8 @@ body.ae-theme .bk-s, body.ae-theme .bk-e, body.ae-theme .bk-ch span { background
 
 /* Spinning AE globe from the game files behind the AE interface */
 .ae-globe { display: none; }
-:is(body.ae-theme, body.aelore) .ae-globe { display: block; position: fixed; left: calc(50% + 120px); top: 52%; width: min(70vmin, 720px); aspect-ratio: 1; transform: translate(-50%, -50%); background: var(--ae-globe, none) center / contain no-repeat; opacity: .11; pointer-events: none; z-index: 0; }
-@media (max-width: 860px) { :is(body.ae-theme, body.aelore) .ae-globe { left: 50%; width: 92vmin; opacity: .06; } }
+:is(body.ae-theme, body.aelore) .ae-globe { display: block; position: fixed; right: 26px; bottom: 26px; width: min(34vmin, 380px); aspect-ratio: 1; background: var(--ae-globe, none) center / contain no-repeat; opacity: .2; pointer-events: none; z-index: 0; filter: drop-shadow(0 0 12px rgba(61,139,255,.35)); }
+@media (max-width: 860px) { :is(body.ae-theme, body.aelore) .ae-globe { right: 10px; bottom: 10px; width: 38vmin; opacity: .14; } }
 @media (prefers-reduced-motion: reduce) { :is(body.ae-theme, body.aelore) .ae-globe { display: none; } }
 body.mapmode .ae-globe { display: none !important; }
 :is(body.ae-theme, body.aelore) .layout, :is(body.ae-theme, body.aelore) header, :is(body.ae-theme, body.aelore) .gamebar, :is(body.ae-theme, body.aelore) .foot { position: relative; z-index: 1; }
