@@ -59,7 +59,7 @@
     if (!n) { lightbox(a.getAttribute('href'), im.alt); return; }
     openConcept(n, im.alt, CPACK ? im.src : null);
   });
-  const DATA_V = '202612240121'; // bumped on every update so browsers don't show old data
+  const DATA_V = '202612240125'; // bumped on every update so browsers don't show old data
   const load = (f) => cache[f] || (cache[f] = fetch('data/' + f + '?v=' + DATA_V).then(r => {
     if (!r.ok) throw new Error(f + ' ' + r.status);
     return r.json();
@@ -507,17 +507,26 @@
         <div><span>Bite</span><b>${esc(g['Bite'] || '–')}</b></div>
         <div><span>Trot</span><b>${esc(g['Trot'] || '–')} km/h</b></div>
       </div></div>`;
-    const st = (label, val, unit, extra) => `<div class="fc-stat"><span>${label}</span><b>${esc(val || '–')}${unit && val ? ' <small>' + unit + '</small>' : ''}</b>${extra || ''}</div>`;
+    const mins = t => { const m = /(\d+)h\s*(\d+)m/.exec(t || ''); return m ? +m[1] * 60 + +m[2] : null; };
+    const dur = m => m == null ? '–' : (Math.floor(m / 60) ? Math.floor(m / 60) + 'h ' : '') + String(m % 60).padStart(2, '0') + 'm';
+    const n0 = v => num(v), f = (v, d) => isFinite(v) ? fmt(v, d) : '–';
+    const bite = n0(g['Bite']);
+    const rows = [];
+    if (a) {
+      const P = a.prime, F = a.frail;
+      rows.push(['Bite', g['Bite'] || '–', '', isFinite(bite) ? [f(bite * n0(P.attack[0]), 0), f(bite * n0(P.attack[1]), 0)] : null, isFinite(bite) ? [f(bite * n0(F.attack[0]), 0), f(bite * n0(F.attack[1]), 0)] : null]);
+      rows.push(['Sprint', g['Sprint'] || '–', 'km/h', P.sprint, F.sprint]);
+      rows.push(['HP / weight', g['HP / Weight / Blood adult'] || '–', 'kg', P.hp, F.hp]);
+    } else {
+      rows.push(['Bite', g['Bite'] || '–', '', null, null], ['Sprint', g['Sprint'] || '–', 'km/h', null, null], ['HP / weight', g['HP / Weight / Blood adult'] || '–', 'kg', null, null]);
+    }
+    const srow = ([lab, val, unit, p, fr]) => `<div class="bk-s"><div class="bk-h"><span>${lab}</span><b>${esc(val)}${unit ? ` <small>${unit}</small>` : ''}</b></div>${p ? `<i class="bk-p">Prime <b>${esc(p[0])}</b> → ${esc(p[1])}</i>` : ''}${fr ? `<i class="bk-f">Frail <b>${esc(fr[0])}</b> → ${esc(fr[1])}</i>` : ''}</div>`;
+    const elder = (k, lab) => { const e = a && a[k]; if (!e) return ''; const h = mins(e.hold), l = mins(e.lowest); return `<div class="bk-e bk-e-${k}"><span>${lab}</span><b>Holds ${esc(e.hold)}</b><i title="Lowest point ${esc(e.lowest)} after 100 %">decays ${dur(l != null && h != null ? l - h : null)}</i></div>`; };
     const back = `<div class="fc-face fc-back" data-go="${s.id}">${top}${flipBtn(true)}
-      <div class="fc-stats">
-        ${st('Bite', g['Bite'], '', g['Alt bite'] ? `<i>Alt bite ${esc(g['Alt bite'])}</i>` : '')}
-        ${st('Sprint', g['Sprint'], 'km/h', a ? `<i>Prime decay <em>${esc(a.prime.sprint[1])}</em></i>` : '')}
-        ${st('HP adult', g['HP / Weight / Blood adult'], '', a ? `<i>Frail decay <em>${esc(a.frail.hp[1])}</em></i>` : '')}
-        ${st('HP Prime', g['HP Prime 100 %'], '', a ? `<i>Prime decay <em>${esc(a.prime.hp[1])}</em></i>` : '')}
-        ${st('Trot', g['Trot'], 'km/h', '')}
-        ${st('Fast swim', g['Fast swim'], 'km/h', '')}
-        ${st('Starves in', s.food ? s.food : '', 'min', '')}
-        ${st('Thirsty in', s.water ? s.water : '', 'min', '')}
+      <div class="bk">
+        ${rows.map(srow).join('')}
+        ${a ? `<div class="bk-el">${elder('prime', 'Elder Prime')}${elder('frail', 'Elder Frail')}</div>` : ''}
+        <div class="bk-ch"><span>Starves in <b>${esc(s.food || '–')}${s.food ? ' min' : ''}</b></span><span>Thirsty in <b>${esc(s.water || '–')}${s.water ? ' min' : ''}</b></span></div>
       </div>
       <div class="fc-foot"><span>Growth <b>${growth}</b></span><span>Eggs <b>${esc(s.eggs || '–')}</b></span><span>Group <b>${esc(s.group || '–')}</b></span></div></div>`;
     return `<div class="fc" style="--c:${c}"><div class="fc-in">${front}${back}</div></div>`;

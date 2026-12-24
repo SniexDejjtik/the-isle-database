@@ -1055,3 +1055,30 @@ body.w-both .fc-basic { height: auto !important; min-height: 104px; }
 @media (max-width: 640px) { .fc-basic .wv-both b small { font-size: 9px; } }
 .fc-basic { height: auto !important; }
 .fc-pic img.cut { top: 15% !important; height: 77% !important; }
+
+/* Card back: adult value with Prime and Frail elder change */
+.bk { padding: 8px 10px 6px 12px; display: flex; flex-direction: column; gap: 5px; min-height: 0; }
+.bk-s { background: var(--panel2); border-radius: 7px; padding: 4px 8px 5px; }
+.bk-h { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+.bk-h span { font-size: 12px; color: var(--muted); }
+.bk-h b { font: 700 16px/1.2 var(--mono); white-space: nowrap; }
+.bk-h b small { font: 500 11px var(--body); color: var(--muted); }
+.bk-s i { display: block; font-style: normal; font-size: 11.5px; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bk-s i b { font-family: var(--mono); font-weight: 600; }
+.bk-p { color: #e8b84a; } .bk-f { color: #e0705a; }
+.bk-el { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+.bk-e { background: var(--panel2); border-radius: 7px; padding: 4px 8px 5px; min-width: 0; }
+.bk-e span { display: block; font-size: 11.5px; font-weight: 700; }
+.bk-e-prime span { color: #e8b84a; } .bk-e-frail span { color: #e0705a; }
+.bk-e b { display: block; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.bk-e i { display: block; font-style: normal; font-size: 10.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bk-ch { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; font-size: 11.5px; color: var(--muted); }
+.bk-ch span { background: var(--panel2); border-radius: 7px; padding: 4px 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bk-ch b { color: var(--text); }
+.bk-ab { font-size: 11.5px; color: var(--muted); padding: 0 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bk-ab b { color: var(--text); } .bk-ab i { font-style: normal; margin-left: 6px; color: var(--muted); }
+.fc-back .fc-foot { flex-shrink: 0; }
+body.ae-theme .bk-s, body.ae-theme .bk-e, body.ae-theme .bk-ch span { background: rgba(31,111,209,.12); border: 1px solid rgba(61,139,255,.18); }
+.bk { gap: 4px; padding-top: 7px; }
+.bk-s, .bk-e { padding: 3px 8px 4px; }
+.bk-h b { font-size: 15px; }
