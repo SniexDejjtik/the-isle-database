@@ -59,7 +59,7 @@
     if (!n) { lightbox(a.getAttribute('href'), im.alt); return; }
     openConcept(n, im.alt, CPACK ? im.src : null);
   });
-  const DATA_V = '202612240345'; // bumped on every update so browsers don't show old data
+  const DATA_V = '202612240349'; // bumped on every update so browsers don't show old data
   const load = (f) => cache[f] || (cache[f] = fetch('data/' + f + '?v=' + DATA_V).then(r => {
     if (!r.ok) throw new Error(f + ' ' + r.status);
     return r.json();
@@ -1489,6 +1489,25 @@ AE Plug and Play BIOS Extension v1.0A   Copyright (C) AE Software, Inc.
       const m = GMSG[v] || GMSG[GUESS[g.i][0]] || 'ACCESS DENIED.';
       return m + '\n  [ community guess ' + (fresh ? 'found' : 'already found') + ' · ' + f.size + '/' + GUESS.length + ' ]' + (f.size === GUESS.length ? '\n  ALL COMMUNITY GUESSES FOUND. You are as stubborn as the Discord was.' : '');
     };
+    function sheet() {
+      if (document.querySelector('.aesheet')) return;
+      const f = foundSet();
+      const o = document.createElement('div'); o.className = 'aesheet';
+      const cap = s => s.replace(/(^|\s)\S/g, m => m.toUpperCase());
+      const rows = GUESS.map((g, i) => {
+        const done = f.has(i), key = g[0];
+        const reply = done ? (GMSG[key] || GMSG[g.find(v => GMSG[v])] || 'ACCESS DENIED.') : '';
+        return `<tr class="${done ? 'done' : ''}"><td class="n">${i + 1}</td><td>${esc(g.map(cap).join(' / '))}</td><td class="st">${done ? '✔ Tried' : 'Not tried'}</td><td class="rp">${esc(reply)}</td></tr>`;
+      }).join('');
+      o.innerHTML = `<div class="aesheet-box" role="dialog" aria-label="Community guess sheet"><div class="aesheet-top"><b>COMMUNITY_GUESSES</b><span>${f.size}/${GUESS.length} tried</span><button class="aesheet-x" aria-label="Close">×</button></div>
+        <div class="aesheet-notes"><p><b>Notes</b> Make sure to test with and without caps, like this: LORE … lore … Lore. It may be different for each person. It was shown to be 4 digits (potentially 5): wrong, that was only for the showcase.</p><p><b>How to access the password screen</b> Type <code>apollo</code> when loading into a server while the globe is spinning. On this site: type it anywhere, then try the guesses in the password box.</p></div>
+        <div class="aesheet-grid"><table><thead><tr><th class="n"></th><th>A · Guess</th><th>B · Status</th><th>C · Terminal reply</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+      document.body.appendChild(o);
+      const close = () => { o.remove(); document.removeEventListener('keydown', k, true); };
+      const k = e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
+      o.addEventListener('click', e => { if (e.target === o || e.target.closest('.aesheet-x')) close(); });
+      document.addEventListener('keydown', k, true);
+    }
     function term() {
       if (open) return; open = true;
       const o = document.createElement('div'); o.className = 'aeterm';
@@ -1510,7 +1529,7 @@ AE Plug and Play BIOS Extension v1.0A   Copyright (C) AE Software, Inc.
       let tries = 0;
       const unlock = () => {
         form.hidden = true; granted_ = true;
-        type(granted.concat(['Try the codes the community guessed. Found: ' + guessCount()]), () => { form.querySelector('label').textContent = '>'; form.hidden = false; inp.type = 'text'; inp.setAttribute('aria-label', 'Code'); inp.focus(); }, true);
+        type(granted.concat(['Type LIST to open the community guess sheet. Tried: ' + guessCount()]), () => { form.querySelector('label').textContent = '>'; form.hidden = false; inp.type = 'text'; inp.setAttribute('aria-label', 'Code'); inp.focus(); }, true);
         const first = ls.get('ae-unlocked') !== '1';
         ls.set('ae-unlocked', '1'); if (tbtn) tbtn.hidden = false; if (first) setTimeout(() => setTheme(true), 1800);
       };
@@ -1519,6 +1538,7 @@ AE Plug and Play BIOS Extension v1.0A   Copyright (C) AE Software, Inc.
         ev.preventDefault();
         const raw = inp.value, v = raw.trim().toLowerCase().replace(/\s+/g, ' '); inp.value = '';
         if (!v) return;
+        if (v === 'list' || v === 'community' || v === 'sheet') { pre.textContent += '> ' + raw.trim() + '\n  Opening COMMUNITY_GUESSES ...\n'; pre.scrollTop = pre.scrollHeight; sheet(); return; }
         const shown = granted_ ? raw.trim() : '*'.repeat(v.length);
         if (v === dec(P)) { pre.textContent += (granted_ ? '> ' : 'Password: ') + shown + '\n'; if (granted_) { pre.textContent += '  Already granted.\n'; pre.scrollTop = pre.scrollHeight; } else { granted_ = true; unlock(); } return; }
         const g = guessOf(v);
@@ -1533,7 +1553,7 @@ AE Plug and Play BIOS Extension v1.0A   Copyright (C) AE Software, Inc.
         pre.scrollTop = pre.scrollHeight; inp.focus();
       });
       if (known) type(boot.concat(['Saved credentials found ... OK']), unlock);
-      else type(boot.concat(['> PASSWORD REQUIRED', '  HINT: two words written together, all lowercase.', '        It welcomes you to the island.', '']), () => { form.hidden = false; inp.focus(); });
+      else type(boot.concat(['> PASSWORD REQUIRED', '  HINT: two words written together, all lowercase.', '        It welcomes you to the island.', '  Type LIST to open the community guess sheet.', '']), () => { form.hidden = false; inp.focus(); });
       const close = () => { open = false; o.remove(); document.removeEventListener('keydown', esc); };
       const esc = e => { if (e.key === 'Escape') close(); };
       o.addEventListener('click', e => { if (e.target === o || e.target.closest('.aeterm-x')) close(); });
