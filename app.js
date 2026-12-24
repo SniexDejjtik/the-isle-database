@@ -59,7 +59,7 @@
     if (!n) { lightbox(a.getAttribute('href'), im.alt); return; }
     openConcept(n, im.alt, CPACK ? im.src : null);
   });
-  const DATA_V = '202612240352'; // bumped on every update so browsers don't show old data
+  const DATA_V = '202612240357'; // bumped on every update so browsers don't show old data
   const load = (f) => cache[f] || (cache[f] = fetch('data/' + f + '?v=' + DATA_V).then(r => {
     if (!r.ok) throw new Error(f + ' ' + r.status);
     return r.json();
@@ -1487,29 +1487,38 @@ AE Plug and Play BIOS Extension v1.0A   Copyright (C) AE Software, Inc.
     const guessMsg = (v, g) => {
       const f = foundSet(); const fresh = !f.has(g.i); f.add(g.i); ls.set('ae-guesses', JSON.stringify([...f]));
       const m = GMSG[v] || GMSG[GUESS[g.i][0]] || 'ACCESS DENIED.';
+      setTimeout(refreshSheet, 0);
       return m + '\n  [ community guess ' + (fresh ? 'found' : 'already found') + ' · ' + f.size + '/' + GUESS.length + ' ]' + (f.size === GUESS.length ? '\n  ALL COMMUNITY GUESSES FOUND. You are as stubborn as the Discord was.' : '');
     };
-    function sheet() {
-      if (document.querySelector('.aesheet')) return;
-      const f = foundSet();
-      const o = document.createElement('div'); o.className = 'aesheet';
+    function sheetHtml() {
+      const f = foundSet(), ok = ls.get('ae-unlocked') === '1';
       const cap = s => s.replace(/(^|\s)\S/g, m => m.toUpperCase());
-      const rows = GUESS.map((g, i) => {
-        const done = f.has(i), key = g[0];
-        const reply = done ? (GMSG[key] || GMSG[g.find(v => GMSG[v])] || 'ACCESS DENIED.') : '';
-        return `<tr class="${done ? 'done' : ''}"><td class="n">#</td><td>${esc(g.map(cap).join(' / '))}</td><td class="st">${done ? '✔ Tried' : 'Not tried'}</td><td class="rp">${esc(reply)}</td></tr>`;
-      });
-      const ok = ls.get('ae-unlocked') === '1';
-      rows.splice(30, 0, `<tr class="${ok ? 'done win' : ''}"><td class="n">#</td><td>${esc(cap(dec(P)))}</td><td class="st">${ok ? '✔ ACCESS GRANTED' : 'Not tried'}</td><td class="rp">${ok ? 'This was the one.' : ''}</td></tr>`);
-      const tried = f.size + (ok ? 1 : 0), total = GUESS.length + 1;
-      const rowsHtml = rows.map((r, i) => r.replace('<td class="n">#</td>', `<td class="n">${i + 1}</td>`)).join('');
-      o.innerHTML = `<div class="aesheet-box" role="dialog" aria-label="Community guess sheet"><div class="aesheet-top"><b>COMMUNITY_GUESSES</b><span>${tried}/${total} tried</span><button class="aesheet-x" aria-label="Close">×</button></div>
-        <div class="aesheet-notes"><p><b>Notes</b> Make sure to test with and without caps, like this: LORE … lore … Lore. It may be different for each person. It was shown to be 4 digits (potentially 5): wrong, that was only for the showcase.</p><p><b>How to access the password screen</b> Type <code>apollo</code> when loading into a server while the globe is spinning. On this site: type it anywhere, then try the guesses in the password box.</p></div>
-        <div class="aesheet-grid"><table><thead><tr><th class="n"></th><th>A · Guess</th><th>B · Status</th><th>C · Terminal reply</th></tr></thead><tbody>${rowsHtml}</tbody></table></div></div>`;
-      document.body.appendChild(o);
-      const close = () => { o.remove(); document.removeEventListener('keydown', k, true); };
-      const k = e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
-      o.addEventListener('click', e => { if (e.target === o || e.target.closest('.aesheet-x')) close(); });
+      const items = GUESS.map((g, i) => ({ t: g.map(cap).join(' / '), done: f.has(i), r: GMSG[g[0]] || GMSG[g.find(v => GMSG[v])] || 'ACCESS DENIED.' }));
+      items.splice(30, 0, { t: cap(dec(P)), done: ok, r: 'ACCESS GRANTED. This was the one.', win: true });
+      const todo = items.filter(x => !x.done), done = items.filter(x => x.done);
+      return `<h1>Password attempts</h1>
+        <p class="sub">Make sure to test with and without caps<br>Like this: LORE … lore … Lore</p>
+        <p><b>Note:</b></p><ul><li>May be different for each person</li><li>Was shown to be 4 digits (potentially 5) (Wrong, this was only for his showcase)</li></ul>
+        <p><b>How to access Password Screen:</b></p><ul><li>type apollo when loading into a server while the globe is spinning</li><li>on this site: type apollo anywhere, then try these in the password box</li></ul>
+        <p><b>Not Done:</b> <span class="cnt">${todo.length}</span></p><ul class="todo">${todo.map(x => `<li>${esc(x.t)}</li>`).join('') || '<li><i>Nothing left. You tried them all.</i></li>'}</ul>
+        <p><b>Done:</b> <span class="cnt">${done.length}/${items.length}</span></p><ul class="done">${done.map(x => `<li class="${x.win ? 'win' : ''}">${esc(x.t)} <small>${esc(x.r)}</small></li>`).join('') || '<li><i>Nothing yet.</i></li>'}</ul>
+        <p class="line">—-------------------------------</p>`;
+    }
+    function refreshSheet() { const d = document.querySelector('.aesheet .aesheet-doc'); if (d) d.innerHTML = sheetHtml(); }
+    window.__aeRefreshSheet = refreshSheet;
+    function sheet() {
+      if (document.querySelector('.aesheet')) { refreshSheet(); return; }
+      const o = document.createElement('div'); o.className = 'aesheet';
+      o.innerHTML = `<div class="aesheet-bar"><span class="aesheet-ico"></span><b>Password attempts</b><i>drag to move</i><button class="aesheet-x" aria-label="Close">×</button></div><div class="aesheet-doc">${sheetHtml()}</div>`;
+      document.body.appendChild(o); document.body.classList.add('sheet-open');
+      const bar = o.querySelector('.aesheet-bar');
+      let sx, sy, ox, oy, drag = false;
+      bar.addEventListener('pointerdown', e => { if (e.target.closest('.aesheet-x')) return; drag = true; const r = o.getBoundingClientRect(); sx = e.clientX; sy = e.clientY; ox = r.left; oy = r.top; bar.setPointerCapture(e.pointerId); });
+      bar.addEventListener('pointermove', e => { if (!drag) return; const x = Math.min(Math.max(0, ox + e.clientX - sx), innerWidth - 120), y = Math.min(Math.max(0, oy + e.clientY - sy), innerHeight - 40); o.style.left = x + 'px'; o.style.top = y + 'px'; o.style.right = 'auto'; });
+      bar.addEventListener('pointerup', () => { drag = false; });
+      const close = () => { o.remove(); document.body.classList.remove('sheet-open'); document.removeEventListener('keydown', k, true); };
+      const k = e => { if (e.key === 'Escape' && document.querySelector('.aesheet')) { e.stopPropagation(); close(); } };
+      o.querySelector('.aesheet-x').addEventListener('click', close);
       document.addEventListener('keydown', k, true);
     }
     function term() {
@@ -1535,7 +1544,7 @@ AE Plug and Play BIOS Extension v1.0A   Copyright (C) AE Software, Inc.
         form.hidden = true; granted_ = true;
         type(granted.concat(['Type LIST to open the community guess sheet. Tried: ' + guessCount()]), () => { form.querySelector('label').textContent = '>'; form.hidden = false; inp.type = 'text'; inp.setAttribute('aria-label', 'Code'); inp.focus(); }, true);
         const first = ls.get('ae-unlocked') !== '1';
-        ls.set('ae-unlocked', '1'); if (tbtn) tbtn.hidden = false; if (first) setTimeout(() => setTheme(true), 1800);
+        ls.set('ae-unlocked', '1'); setTimeout(refreshSheet, 0); if (tbtn) tbtn.hidden = false; if (first) setTimeout(() => setTheme(true), 1800);
       };
       let granted_ = false;
       form.addEventListener('submit', ev => {
