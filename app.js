@@ -488,7 +488,7 @@
     const f = e.target.closest('.find'); if (!f) return; e.preventDefault();
     if (f.dataset.find === 'hint') {
       const sp = document.createElement('span'); sp.className = 'find-open';
-      sp.innerHTML = 'Like in the game: you have to know the word. Try on this page what players type on the game\'s loading screen. On a phone, the search box listens too.<a class="find-vid" href="https://www.youtube.com/watch?v=cejR71BAY3Q&amp;t=157s" target="_blank" rel="noopener" hidden> Stuck? This video shows the trick ↗</a>';
+      sp.innerHTML = 'Like in the game: you have to know the word. In the game you join a server and type the word while the globe spins on the loading screen. On this page you type the same word anywhere. On a phone, the search box listens too.<a class="find-vid" href="https://www.youtube.com/watch?v=cejR71BAY3Q&amp;t=157s" target="_blank" rel="noopener" hidden> Stuck? This video shows the trick ↗</a>';
       f.replaceWith(sp);
       // the video only shows up for people who stay stuck for a while
       setTimeout(() => { const v = sp.querySelector('.find-vid'); if (v && sp.isConnected) v.hidden = false; }, 120000);
@@ -2181,7 +2181,8 @@ AE Plug and Play BIOS Extension v1.0A   Copyright (C) AE Software, Inc.
         if (v === dec(P)) { pre.textContent += (granted_ ? '> ' : 'Password: ') + shown + '\n'; if (granted_) { pre.textContent += '  Already granted.\n'; pre.scrollTop = pre.scrollHeight; } else { granted_ = true; unlock(); } return; }
         const g = guessOf(v);
         if (granted_) {
-          pre.textContent += '> ' + shown + '\n' + (g ? '  ' + guessMsg(v, g) + '\n' : '  UNKNOWN COMMAND\n');
+          // already inside: a word typed here is not a password attempt, so it does not count as a community guess
+          pre.textContent += '> ' + shown + '\n' + (g ? '  ' + (GMSG[v] || GMSG[GUESS[g.i][0]] || 'ACCESS DENIED.') + '\n' : '  UNKNOWN COMMAND\n');
           pre.scrollTop = pre.scrollHeight; inp.focus(); return;
         }
         tries++;
