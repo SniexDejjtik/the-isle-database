@@ -1038,7 +1038,9 @@ body.ae-theme .chart-b .hover-d.s-growing, body.ae-theme i.s-growing { fill: #3d
 body.ae-theme .tip { border-color: #3d8bff !important; background: rgba(3,8,16,.96) !important; font-family: ui-monospace, Consolas, monospace; }
 
 /* Prime / Adult weight switch for the cards */
-body:not(.w-adult) .fc-basic .wv-adult, body.w-adult .fc-basic .wv-prime { display: none; }
+body:not(.w-adult) .fc-basic .wv-adult, body:not(.w-prime) .fc-basic .wv-prime, body:not(.w-both) .fc-basic .wv-both { display: none; }
+.fc-basic .wv-both b small { font-size: 10px; color: var(--muted); font-family: var(--body); font-weight: 500; }
+.fc-basic .wv-both b.gold small { color: rgba(232,184,74,.75); }
 .fc-basic b.gold { color: #e8b84a; }
 .fc-basic .wtag { font-style: normal; font-size: 9px; font-weight: 700; letter-spacing: .1em; color: #05090c; background: #e8b84a; padding: 1px 4px; margin-left: 4px; border-radius: 2px; vertical-align: 1px; }
 .wswitch { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px; margin: 14px 0 4px; }
@@ -1048,3 +1050,8 @@ body:not(.w-adult) .fc-basic .wv-adult, body.w-adult .fc-basic .wv-prime { displ
 body.ae-theme .wswitch > span { font-family: ui-monospace, Consolas, monospace; color: #cfe2ff; }
 .fc-basic span.gold { color: #e8b84a; }
 .fc-basic span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.w-both .fc-basic { height: auto !important; min-height: 104px; }
+.fc-basic .wv-both b { white-space: nowrap !important; overflow: hidden !important; }
+@media (max-width: 640px) { .fc-basic .wv-both b small { font-size: 9px; } }
+.fc-basic { height: auto !important; }
+.fc-pic img.cut { top: 15% !important; height: 77% !important; }

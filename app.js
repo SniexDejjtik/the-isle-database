@@ -59,7 +59,7 @@
     if (!n) { lightbox(a.getAttribute('href'), im.alt); return; }
     openConcept(n, im.alt, CPACK ? im.src : null);
   });
-  const DATA_V = '202612240118'; // bumped on every update so browsers don't show old data
+  const DATA_V = '202612240121'; // bumped on every update so browsers don't show old data
   const load = (f) => cache[f] || (cache[f] = fetch('data/' + f + '?v=' + DATA_V).then(r => {
     if (!r.ok) throw new Error(f + ' ' + r.status);
     return r.json();
@@ -467,13 +467,14 @@
   // ------------------------------------------------------------------ cards
   const DIETS = [['carnivore', 'Carnivores'], ['herbivore', 'Herbivores'], ['omnivore', 'Omnivores'], ['ai', 'AI only']];
   const dietOf = (s) => s.playable ? dietClass(s.diet) : 'ai';
-  let wMode = 'prime';
-  try { wMode = localStorage.getItem('w-mode') === 'adult' ? 'adult' : 'prime'; } catch (e) {}
-  document.body.classList.toggle('w-adult', wMode === 'adult');
+  let wMode = 'both';
+  try { const m = localStorage.getItem('w-mode'); if (m === 'adult' || m === 'prime') wMode = m; } catch (e) {}
+  const setW = () => { document.body.classList.toggle('w-adult', wMode === 'adult'); document.body.classList.toggle('w-prime', wMode === 'prime'); document.body.classList.toggle('w-both', wMode === 'both'); };
+  setW();
   document.addEventListener('click', e => {
     const b = e.target.closest('.wswitch button[data-w]'); if (!b) return;
     wMode = b.dataset.w; try { localStorage.setItem('w-mode', wMode); } catch (er) {}
-    document.body.classList.toggle('w-adult', wMode === 'adult');
+    setW();
     document.querySelectorAll('.wswitch button[data-w]').forEach(x => x.classList.toggle('on', x.dataset.w === wMode));
   });
 
@@ -499,10 +500,12 @@
     const front = `<div class="fc-face fc-front" data-go="${s.id}">${top}${flipBtn(false)}
       <div class="fc-pic" style="background-image:url(img/bg-${bgFor(s.name, s.terrain, s.diet, s.playable)}.webp)">${pic}</div>
       <div class="fc-basic">
-        ${g['HP Prime 100 %'] ? `<div class="wv-prime"><span class="gold">Prime weight</span><b class="gold">${esc(g['HP Prime 100 %'])} kg</b></div>` : ''}<div class="${g['HP Prime 100 %'] ? 'wv-adult' : ''}"><span>Adult weight</span><b>${esc(g['HP / Weight / Blood adult'] || '–')} kg</b></div>
+        ${g['HP Prime 100 %'] ? `<div class="wv-both"><span>Weight</span><b class="gold">${esc(g['HP Prime 100 %'])} <small>kg Prime</small></b><b>${esc(g['HP / Weight / Blood adult'] || '–')} <small>kg Adult</small></b></div><div class="wv-prime"><span class="gold">Prime weight</span><b class="gold">${esc(g['HP Prime 100 %'])} kg</b></div>` : ''}<div class="${g['HP Prime 100 %'] ? 'wv-adult' : ''}"><span>Adult weight</span><b>${esc(g['HP / Weight / Blood adult'] || '–')} kg</b></div>
         <div><span>Full growth</span><b>${growth}</b></div>
         <div><span>Sprint</span><b>${esc(g['Sprint'] || '–')} km/h</b></div>
         <div><span>${s.ability ? 'Ability' : 'Habitat'}</span><b class="cap">${esc(s.ability || s.terrain || '–')}</b></div>
+        <div><span>Bite</span><b>${esc(g['Bite'] || '–')}</b></div>
+        <div><span>Trot</span><b>${esc(g['Trot'] || '–')} km/h</b></div>
       </div></div>`;
     const st = (label, val, unit, extra) => `<div class="fc-stat"><span>${label}</span><b>${esc(val || '–')}${unit && val ? ' <small>' + unit + '</small>' : ''}</b>${extra || ''}</div>`;
     const back = `<div class="fc-face fc-back" data-go="${s.id}">${top}${flipBtn(true)}
@@ -531,7 +534,7 @@
     });
   }
 
-  const WSWITCH = () => `<div class="wswitch"><span>Weight on the cards</span><div class="seg"><button data-w="prime" class="${wMode === 'prime' ? 'on' : ''}">Prime</button><button data-w="adult" class="${wMode === 'adult' ? 'on' : ''}">Adult</button></div><small>Prime is the strongest elder at 100 %. Adult is the weight when growth reaches 100 %.</small></div>`;
+  const WSWITCH = () => `<div class="wswitch"><span>Weight on the cards</span><div class="seg"><button data-w="both" class="${wMode === 'both' ? 'on' : ''}">Both</button><button data-w="prime" class="${wMode === 'prime' ? 'on' : ''}">Prime</button><button data-w="adult" class="${wMode === 'adult' ? 'on' : ''}">Adult</button></div><small>Prime is the strongest elder at 100 %. Adult is the weight when growth reaches 100 %.</small></div>`;
   function dietSections(list) {
     return WSWITCH() + DIETS.map(([k, label]) => {
       const l = list.filter(s => dietOf(s) === k);
