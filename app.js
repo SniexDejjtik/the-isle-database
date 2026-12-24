@@ -59,7 +59,7 @@
     if (!n) { lightbox(a.getAttribute('href'), im.alt); return; }
     openConcept(n, im.alt, CPACK ? im.src : null);
   });
-  const DATA_V = '202612240151'; // bumped on every update so browsers don't show old data
+  const DATA_V = '202612240216'; // bumped on every update so browsers don't show old data
   const load = (f) => cache[f] || (cache[f] = fetch('data/' + f + '?v=' + DATA_V).then(r => {
     if (!r.ok) throw new Error(f + ' ' + r.status);
     return r.json();
@@ -439,6 +439,7 @@
     else p = Promise.resolve('<h1>Not found</h1>');
     document.body.classList.toggle('mapmode', parts[0] === 'page' && parts[1] === 'map');
     document.body.classList.toggle('aelore', parts[0] === 'page' && parts[1] === 'lore');
+    if (parts[0] === 'page' && parts[1] === 'lore' && window.__aeGlobe) window.__aeGlobe();
     p.then(html => {
       app.innerHTML = iconize(html);
       wireTables(app);
@@ -1414,7 +1415,12 @@ AE Plug and Play BIOS Extension v1.0A   Copyright (C) AE Software, Inc.
     let buf = '', open = false;
     const ls = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
     const tbtn = document.getElementById('aeToggle');
-    const setTheme = on => { document.body.classList.toggle('ae-theme', on); if (tbtn) tbtn.setAttribute('aria-pressed', on ? 'true' : 'false'); ls.set('ae-theme', on ? '1' : '0'); };
+    let globeSet = false;
+    const globe = () => { if (globeSet) return; globeSet = true;
+      const put = u => document.documentElement.style.setProperty('--ae-globe', `url("${u}")`);
+      if (!CPACK) put('img/ae-globe.webp'); else load('page-lore.json').then(d => d && d.aeGlobe && put(d.aeGlobe)).catch(() => {}); };
+    window.__aeGlobe = globe;
+    const setTheme = on => { if (on) globe(); document.body.classList.toggle('ae-theme', on); if (tbtn) tbtn.setAttribute('aria-pressed', on ? 'true' : 'false'); ls.set('ae-theme', on ? '1' : '0'); };
     if (ls.get('ae-unlocked') === '1' && tbtn) { tbtn.hidden = false; if (ls.get('ae-theme') === '1') setTheme(true); }
     if (tbtn) tbtn.addEventListener('click', () => setTheme(!document.body.classList.contains('ae-theme')));
     function term() {
