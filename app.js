@@ -59,7 +59,7 @@
     if (!n) { lightbox(a.getAttribute('href'), im.alt); return; }
     openConcept(n, im.alt, CPACK ? im.src : null);
   });
-  const DATA_V = '202612240319'; // bumped on every update so browsers don't show old data
+  const DATA_V = '202612240320'; // bumped on every update so browsers don't show old data
   const load = (f) => cache[f] || (cache[f] = fetch('data/' + f + '?v=' + DATA_V).then(r => {
     if (!r.ok) throw new Error(f + ' ' + r.status);
     return r.json();
@@ -437,11 +437,25 @@
     'page/upcoming': [['EIP QUETZALCOATLUS', 'A site directive by J. Hughes: four Quetzalcoatlus, one of them an EIP, were released outside the dome. Staff stay indoors unless none is within 2 km. Their calls sound like creaking branches.']],
   };
   function uvLock() { return '<div class="uv-lock"><b>▒▒ CLASSIFIED ▒▒</b><span>Something is written here in a layer you can\'t see. Some interfaces can read it.</span></div>'; }
+  function uvDrawer(list) {
+    let d = document.getElementById('uvDrawer');
+    if (!d) {
+      d = document.createElement('aside'); d.id = 'uvDrawer'; d.className = 'uv-drawer'; d.setAttribute('aria-label', 'Decrypted UV records');
+      document.body.appendChild(d);
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') d.classList.remove('open'); });
+      document.addEventListener('click', e => { if (d.classList.contains('open') && !d.contains(e.target) && !e.target.closest('.uv-strip-on')) d.classList.remove('open'); });
+    }
+    d.innerHTML = `<button class="uv-x" type="button" aria-label="Close">×</button><div class="uv-tag">UV LAYER // DECRYPTED BY AE INTERFACE</div>${list.map(n => `<div class="uv-note"><b>${esc(n[0])}</b><p>${esc(n[1])}</p></div>`).join('')}`;
+    d.querySelector('.uv-x').addEventListener('click', () => d.classList.remove('open'));
+    requestAnimationFrame(() => d.classList.add('open'));
+  }
+  window.addEventListener('hashchange', () => { const d = document.getElementById('uvDrawer'); if (d) d.classList.remove('open'); });
   function placeUV(parts) {
     const key = parts.slice(0, 2).join('/');
     const list = UVNOTES[key]; if (!list) return;
-    const box = document.createElement('div'); box.className = 'uvbox uv-spot';
-    box.innerHTML = uvLock() + `<div class="uv-in"><div class="uv-tag">UV LAYER // DECRYPTED BY AE INTERFACE</div>${list.map(n => `<div class="uv-note"><b>${esc(n[0])}</b><p>${esc(n[1])}</p></div>`).join('')}</div>`;
+    const box = document.createElement('div'); box.className = 'uv-spot';
+    box.innerHTML = `<div class="uv-strip-off">▒▒ CLASSIFIED ▒▒</div><button class="uv-strip-on" type="button">◈ UV SIGNAL DETECTED <span>${list.length} record${list.length > 1 ? 's' : ''} · click to decrypt</span></button>`;
+    box.querySelector('button').addEventListener('click', () => uvDrawer(list));
     const heads = [...app.querySelectorAll('h2')].filter(h => !h.closest('.uvbox') && h.offsetParent !== null);
     let seed = 0; for (const c of key) seed = (seed * 31 + c.charCodeAt(0)) >>> 0;
     const hero = app.querySelector('.dhero');
