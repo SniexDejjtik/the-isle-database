@@ -984,3 +984,21 @@ body.ae-theme ::selection { background: #1f6fd1; color: #fff; }
 .aehint-s { display:flex; align-items:center; gap:8px; white-space:nowrap; font-size:15px; color:var(--muted,#9aa7b4); }
 .aehint-s .mk { width:26px; height:26px; }
 @media (max-width:760px){ .aehint{ grid-template-columns:1fr; gap:8px; } }
+
+/* AE theme: bottom bar and footer as an AE system status line */
+:is(body.ae-theme, body.aelore) .gamebar { border-color: #3d8bff !important; background: linear-gradient(180deg, rgba(10,24,44,.96), rgba(4,9,16,.98)) !important; box-shadow: 0 -6px 22px rgba(61,139,255,.12), inset 0 1px 0 rgba(61,139,255,.25); }
+:is(body.ae-theme, body.aelore) .gb-btn, :is(body.ae-theme, body.aelore) .gb-ver { font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace !important; font-weight: 700 !important; text-transform: uppercase; letter-spacing: .14em !important; color: #8fc0ff !important; border-color: rgba(61,139,255,.7) !important; }
+:is(body.ae-theme, body.aelore) .gb-btn { font-size: 0 !important; }
+:is(body.ae-theme, body.aelore) .gb-btn::after { font-size: 16px; }
+:is(body.ae-theme, body.aelore) #backBtn::after { content: "◄ RETURN"; }
+:is(body.ae-theme, body.aelore) .gb-btn[href="#/"]::after { content: "MAIN_INDEX"; }
+:is(body.ae-theme, body.aelore) .gb-btn::before { background: #3d8bff !important; box-shadow: 0 0 10px rgba(61,139,255,.6); }
+:is(body.ae-theme, body.aelore) .gb-btn:hover { background: rgba(61,139,255,.16) !important; color: #fff !important; }
+:is(body.ae-theme, body.aelore) .gb-ver { font-size: 0 !important; }
+:is(body.ae-theme, body.aelore) .gb-ver::before { content: "AE_SYS  BUILD 0.22.198"; font-size: 14px; }
+:is(body.ae-theme, body.aelore) .gb-fill { position: relative; }
+:is(body.ae-theme, body.aelore) .gb-fill::after { content: "APOLLO ENGINEERING LINK SYSTEM // CONNECTION STABLE ▮"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 700 12px ui-monospace, Consolas, monospace; letter-spacing: .22em; color: rgba(143,192,255,.45); white-space: nowrap; overflow: hidden; }
+:is(body.ae-theme, body.aelore) .foot { background: #03070c !important; color: #6f8fb8 !important; font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace; font-size: 12.5px; letter-spacing: .03em; border-top: 1px solid rgba(61,139,255,.25) !important; }
+:is(body.ae-theme, body.aelore) .foot::before { content: "AE SOFTWARE ARCHIVE VIEWER  //  ARCHIVE (7)  //  DO NOT DUPLICATE"; display: block; margin-bottom: 6px; color: #3d8bff; font-weight: 700; letter-spacing: .2em; font-size: 11.5px; }
+:is(body.ae-theme, body.aelore) .foot b { color: #8fc0ff; }
+@media (max-width: 860px) { :is(body.ae-theme, body.aelore) .gb-fill::after { display: none; } :is(body.ae-theme, body.aelore) .gb-btn::after { font-size: 13px; } :is(body.ae-theme, body.aelore) .gb-ver::before { content: "BUILD 0.22.198"; font-size: 12px; } }
