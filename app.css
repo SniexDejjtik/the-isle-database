@@ -1082,3 +1082,11 @@ body.ae-theme .bk-s, body.ae-theme .bk-e, body.ae-theme .bk-ch span { background
 .bk { gap: 4px; padding-top: 7px; }
 .bk-s, .bk-e { padding: 3px 8px 4px; }
 .bk-h b { font-size: 15px; }
+.fc-basic .wv-both em { font-style: normal; }
+.fc-basic .wv-both .wl-n, .fc-basic .wv-both .wl-s { display: none; }
+@container (max-width: 215px) {
+  .fc-basic .wv-both .wl-l { display: none; }
+  .fc-basic .wv-both .wl-n, .fc-basic .wv-both .wl-s { display: inline; }
+  .fc-basic .wv-both b small { font-size: 10px !important; font-weight: 700 !important; }
+  .fc-basic { grid-template-columns: 1.18fr 1fr !important; gap: 6px 6px !important; }
+}

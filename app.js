@@ -59,7 +59,7 @@
     if (!n) { lightbox(a.getAttribute('href'), im.alt); return; }
     openConcept(n, im.alt, CPACK ? im.src : null);
   });
-  const DATA_V = '202612240126'; // bumped on every update so browsers don't show old data
+  const DATA_V = '202612240130'; // bumped on every update so browsers don't show old data
   const load = (f) => cache[f] || (cache[f] = fetch('data/' + f + '?v=' + DATA_V).then(r => {
     if (!r.ok) throw new Error(f + ' ' + r.status);
     return r.json();
@@ -500,7 +500,7 @@
     const front = `<div class="fc-face fc-front" data-go="${s.id}">${top}${flipBtn(false)}
       <div class="fc-pic" style="background-image:url(img/bg-${bgFor(s.name, s.terrain, s.diet, s.playable)}.webp)">${pic}</div>
       <div class="fc-basic">
-        ${g['HP Prime 100 %'] ? `<div class="wv-both"><span>Weight</span><b class="gold">${esc(g['HP Prime 100 %'])} <small>kg Prime</small></b><b>${esc(g['HP / Weight / Blood adult'] || '–')} <small>kg Adult</small></b></div><div class="wv-prime"><span class="gold">Prime weight</span><b class="gold">${esc(g['HP Prime 100 %'])} kg</b></div>` : ''}<div class="${g['HP Prime 100 %'] ? 'wv-adult' : ''}"><span>Adult weight</span><b>${esc(g['HP / Weight / Blood adult'] || '–')} kg</b></div>
+        ${g['HP Prime 100 %'] ? `<div class="wv-both"><span>Weight <em class="wl-n">kg</em></span><b class="gold">${esc(g['HP Prime 100 %'])} <small><em class="wl-l">kg Prime</em><em class="wl-s">P</em></small></b><b>${esc(g['HP / Weight / Blood adult'] || '–')} <small><em class="wl-l">kg Adult</em><em class="wl-s">A</em></small></b></div><div class="wv-prime"><span class="gold">Prime weight</span><b class="gold">${esc(g['HP Prime 100 %'])} kg</b></div>` : ''}<div class="${g['HP Prime 100 %'] ? 'wv-adult' : ''}"><span>Adult weight</span><b>${esc(g['HP / Weight / Blood adult'] || '–')} kg</b></div>
         <div><span>Full growth</span><b>${growth}</b></div>
         <div><span>Sprint</span><b>${esc(g['Sprint'] || '–')} km/h</b></div>
         <div><span>${s.ability ? 'Ability' : 'Habitat'}</span><b class="cap">${esc(s.ability || s.terrain || '–')}</b></div>
