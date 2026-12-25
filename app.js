@@ -230,7 +230,7 @@
     if (!n) { lightbox(a.getAttribute('href'), im.alt); return; }
     openConcept(n, im.alt, CPACK ? im.src : null);
   });
-  const DATA_V='202612251600'; // bumped on every update so browsers don't show old data
+  const DATA_V='202612251620'; // bumped on every update so browsers don't show old data
   // every file reports how much of it has really arrived, the AE loading screen shows it (bg = quiet background loading, not listed)
   const LD = { st: {}, list: null, raf: 0 };
   const load = (f, bg) => {
@@ -2415,7 +2415,7 @@ AE Plug and Play BIOS Extension v1.0A   Copyright (C) AE Software, Inc.
         stage = 'done'; const kk = j.querySelector('.aj-key'); if (kk) { kk.blur(); kk.remove(); } const tp = j.querySelector('.aj-tap'); if (tp) tp.remove();
           sfx('off', 0.3); const dc = document.createElement('div'); dc.className = 'aj-dc';
           dc.innerHTML = '<div class="aj-dc-box"><svg class="aj-dc-ic" viewBox="0 0 100 90" aria-hidden="true"><path d="M50 7 L94 83 H6 Z" fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="round"/><path d="M50 32 V58" stroke="currentColor" stroke-width="9" stroke-linecap="round"/><circle cx="50" cy="71" r="5" fill="currentColor"/></svg><h3>Client Disconnected</h3><p>' + why + '</p><button type="button" class="aj-dc-x">Close</button></div>';
-          j.querySelector('.aj-load').appendChild(dc); const bx = dc.querySelector('.aj-dc-x'); bx.focus(); bx.addEventListener('click', e => { e.stopPropagation(); sfx('click', 0.4); close(); });
+          j.querySelector('.aj-load').appendChild(dc); const bx = dc.querySelector('.aj-dc-x'); later(() => bx.focus(), 1500); /* not at once: an Enter from typing would close the box unseen */ bx.addEventListener('click', e => { e.stopPropagation(); sfx('click', 0.4); close(); });
       }
       function typed(ch) {
         if (stage !== 'loading') return; sfx('type', 0.2);
@@ -2435,10 +2435,8 @@ AE Plug and Play BIOS Extension v1.0A   Copyright (C) AE Software, Inc.
         f.innerHTML = '<label>Please enter your password to continue.</label><input type="password" placeholder="enter password" spellcheck="false" autocapitalize="off" aria-label="Password"><div class="aj-err"></div>';
         j.querySelector('.aj-load').appendChild(f);
         const pi = f.querySelector('input'), er = f.querySelector('.aj-err'); pi.focus();
-        // 20 s without typing anything and the server drops the connection
-        let idleT = 0;
-        const alive = () => { clearTimeout(idleT); idleT = setTimeout(() => { if (stage === 'pw' && j.isConnected) { pi.blur(); f.remove(); kick('Connection timed out. No input was received for 20 seconds, so the server closed the session.'); } }, 20000); };
-        alive(); pi.addEventListener('input', alive); pi.addEventListener('keydown', alive);
+        // like in the game: a random 20 to 30 s for the password, typing does not stop the clock
+        later(() => { if (stage === 'pw') { pi.blur(); f.remove(); hb.remove(); kick('Connection timed out. The password was not accepted in time, so the server closed the session.'); } }, 20000 + Math.random() * 10000);
         // hints: a separate box away from the password. Two per connection, 5 s each, then quiet until the player connects again
         const hb = document.createElement('div'); hb.className = 'aj-hint'; hb.setAttribute('role', 'status'); j.querySelector('.aj-load').appendChild(hb);
         const HINTS = ['The community kept a list of every guess. Find Archive 7 in the lore.', 'Open the Archive 7 document. One entry in the list of guesses is damaged.'];
@@ -2447,7 +2445,6 @@ AE Plug and Play BIOS Extension v1.0A   Copyright (C) AE Software, Inc.
         pi.addEventListener('keydown', e => { if (!e.repeat && (e.key.length === 1 || e.key === 'Backspace' || e.key === 'Enter')) sfx('type', 0.25); });
         f.addEventListener('submit', ev => {
           ev.preventDefault(); const v = pi.value.trim().toLowerCase().replace(/\s+/g, ' '); pi.value = ''; if (!v) return;
-          alive();
           if (v === dec(P)) {
             stage = 'in'; hb.classList.remove('on'); sfx('press', 0.35); er.textContent = ''; f.classList.add('ok');
             const first = ls.get(AEK) !== '1'; ls.set(AEK, '1'); setTimeout(refreshSheet, 0); if (tbtn) tbtn.hidden = false;
