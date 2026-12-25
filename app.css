@@ -1760,7 +1760,7 @@ kbd { display: inline-block; font: 600 12px/1.4 var(--body); color: #e6f7f9; bac
 .ctl-k { color: var(--muted); font-size: 13px; line-height: 1.9; }
 .ctl-r i { font-style: normal; font-size: 12px; color: #8fe6f2; margin-left: 8px; }
 .ctl-r p { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
-.ctl > .note { grid-column: 1 / -1; margin: 10px 0 0; }
+.ctl-r:last-child { border-bottom: 0; }
 @media (max-width: 640px) { .ctl { grid-template-columns: minmax(0, 1fr); } .ctl-r { grid-template-columns: 112px minmax(0, 1fr); } }
 .fc-ctl { display: flex; flex-wrap: wrap; gap: 3px 9px; padding: 6px 10px 8px; font-size: 12px; color: var(--muted); }
 .fc-ctl span { white-space: nowrap; }

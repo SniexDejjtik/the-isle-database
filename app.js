@@ -230,7 +230,7 @@
     if (!n) { lightbox(a.getAttribute('href'), im.alt); return; }
     openConcept(n, im.alt, CPACK ? im.src : null);
   });
-  const DATA_V='202612250145'; // bumped on every update so browsers don't show old data
+  const DATA_V='202612250200'; // bumped on every update so browsers don't show old data
   const load = (f) => cache[f] || (cache[f] = fetch('data/' + f + '?v=' + DATA_V).then(r => {
     if (!r.ok) throw new Error(f + ' ' + r.status);
     return r.json();
@@ -775,7 +775,7 @@
   const loadCtl = () => load('controls.json').then(d => { CTL = d.controls; }).catch(() => {});
   const keycaps = t => esc(t).replace(/\[([^\]]+)\]/g, '<kbd>$1</kbd>');
   const cardCtl = id => { const l = (CTL[id] || []).filter(r => r[4]); return l.length ? `<div class="fc-ctl">${l.map(r => `<span>${keycaps(r[0].replace(/^Hold |, release$|, then.*$|hold | x3/gi, ''))} ${esc(r[4])}</span>`).join('')}</div>` : ''; };
-  const ctlPanel = id => { const l = CTL[id]; return l ? `<h2>Controls</h2><div class="panel scard ctl">${l.map(r => `<div class="ctl-r"><div class="ctl-k">${keycaps(r[0])}</div><div><b>${esc(r[2])}</b>${r[1] ? `<i>${esc(r[1])}</i>` : ''}${r[3] ? `<p>${keycaps(r[3])}</p>` : ''}</div></div>`).join('')}<p class="note">Default keys. Source: <a href="https://www.evrimaquickguide.com" target="_blank" rel="noopener">Evrima Quick Guide</a>, used with permission.</p></div>` : ''; };
+  const ctlPanel = id => { const l = CTL[id]; return l ? `<h2>Controls</h2><div class="panel scard ctl">${l.map(r => `<div class="ctl-r"><div class="ctl-k">${keycaps(r[0])}</div><div><b>${esc(r[2])}</b>${r[1] ? `<i>${esc(r[1])}</i>` : ''}${r[3] ? `<p>${keycaps(r[3])}</p>` : ''}</div></div>`).join('')}</div>` : ''; };
 
   function speciesCard(s) {
     const g = s.glance, a = s.aging;
