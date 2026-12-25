@@ -230,7 +230,7 @@
     if (!n) { lightbox(a.getAttribute('href'), im.alt); return; }
     openConcept(n, im.alt, CPACK ? im.src : null);
   });
-  const DATA_V='202612251510'; // bumped on every update so browsers don't show old data
+  const DATA_V='202612251515'; // bumped on every update so browsers don't show old data
   // every file reports how much of it has really arrived, the AE loading screen shows it (bg = quiet background loading, not listed)
   const LD = { st: {}, list: null, raf: 0 };
   const load = (f, bg) => {

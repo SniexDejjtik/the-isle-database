@@ -1770,7 +1770,7 @@ kbd { display: inline-block; font: 600 12px/1.4 var(--body); color: #e6f7f9; bac
 
 /* ---- AE loading screen: globe, sweep bar, and the data files with what has really arrived ---- */
 .aeload { min-height: 62vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; font-family: var(--mono); color: #6aa8ff; }
-.aeload-globe { position: relative; width: 132px; height: 132px; background: url(img/ae-globe-sm.webp) center / 100px no-repeat; filter: drop-shadow(0 0 12px rgba(61,139,255,.55)); animation: aeloadPulse 2.2s ease-in-out infinite; }
+.aeload-globe { position: relative; width: 132px; height: 132px; background: url(img/ae-globe-sm.webp?v=2) center / 100px no-repeat; filter: drop-shadow(0 0 12px rgba(61,139,255,.55)); animation: aeloadPulse 2.2s ease-in-out infinite; }
 .aeload-globe::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(61,139,255,.18); border-top-color: #3d8bff; border-right-color: rgba(61,139,255,.6); animation: aeloadSpin 1.3s linear infinite; }
 .aeload-t { text-align: center; color: #dbe8ff; font-size: 17px; letter-spacing: .16em; text-shadow: 0 0 10px rgba(61,139,255,.55); }
 .aeload-t span { display: block; margin-top: 6px; font-size: 13px; letter-spacing: .03em; color: #6aa8ff; }
