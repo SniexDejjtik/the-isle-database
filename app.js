@@ -230,7 +230,7 @@
     if (!n) { lightbox(a.getAttribute('href'), im.alt); return; }
     openConcept(n, im.alt, CPACK ? im.src : null);
   });
-  const DATA_V='202612250200'; // bumped on every update so browsers don't show old data
+  const DATA_V='202612250235'; // bumped on every update so browsers don't show old data
   const load = (f) => cache[f] || (cache[f] = fetch('data/' + f + '?v=' + DATA_V).then(r => {
     if (!r.ok) throw new Error(f + ' ' + r.status);
     return r.json();
@@ -942,13 +942,13 @@
     troodon: { b: ['Bite', 15], a: ['Alt bite', 15], o: [] },
     tyrannosaurus: { b: ['Bite', 700], a: ['Alt bite', 700], o: [] }
   };
-  const htkBox = (s) => !s.playable || !HTK[s.id] ? '' : `<h2>Hits to kill</h2><div class="panel scard htk" id="htk">
+  const htkBox = (s) => !s.playable || !HTK[s.id] ? '' : `<details class="cdet"><summary><span>Hits to kill</span><i>Click to show</i></summary><div class="panel scard htk" id="htk">
       <div class="htk-ctl">
         <label>${esc(s.name)} <select data-k="me"><option value="adult">Adult</option><option value="prime" selected>Prime 100 %</option><option value="frail">Frail 100 %</option></select></label>
         <label>Target <select data-k="t"><option value="adult">Adult</option><option value="prime" selected>Prime 100 %</option><option value="frail">Frail 100 %</option></select></label>
         <label>Where you hit <select data-k="p"><option>Body</option><option>Head</option><option>Neck</option><option>Leg</option><option>Tail base</option></select></label>
       </div><div class="htk-out"></div>
-      <p class="note">⚠️ Calculated, not tested in game. Direct damage only: HP / (damage x attack power x hit area). Bleed, regen, mutations and diet are not counted, so attacks that bleed can kill sooner. Moves that hit more than once are counted per hit.</p></div>`;
+      <p class="note">⚠️ Calculated, not tested in game. Direct damage only: HP / (damage x attack power x hit area). Bleed, regen, mutations and diet are not counted, so attacks that bleed can kill sooner. Moves that hit more than once are counted per hit.</p></div></details>`;
   function wireHtk(s) {
     const box = $('#htk'); if (!box) return;
     Promise.all([load('species.json'), load('page-hit-areas.json')]).then(([sp, ha]) => {
