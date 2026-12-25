@@ -96,7 +96,7 @@
     v.innerHTML = `<div class="dv-bar"><b>AE</b><span>DOCUMENT VIEWER // ${esc(d.title.toUpperCase())}</span><button class="dv-x" aria-label="Close">✕</button></div>${d.warn ? `<div class="dv-warn">! ${esc(d.warn)}</div>` : ''}<div class="dv-meta"><span>${esc(d.by || '')}</span>${d.src ? `<a href="${esc(d.src)}" target="_blank" rel="noopener">Open original ↗</a>` : ''}</div><div class="dv-body">${mdRender(d.text, d.media)}</div><button class="dv-end">▲ Close document</button>`;
     card.after(v); btn.textContent = 'Close';
     if (app._glMark) v.querySelectorAll('.dv-sec .dv-c').forEach(c => app._glMark(c));
-    // second hiding place for the guess list: an AE note under the Archive 7 references (clearly marked as not part of the document)
+    // hiding place for the guess list: an AE note under the Archive 7 references (clearly marked as not part of the document)
     if (btn.dataset.docread === 'theory') {
       const li = [...v.querySelectorAll('li')].find(x => x.textContent.includes('49-92-05 OL-GH 028-163'));
       const list = li && li.closest('ul, ol');
@@ -230,7 +230,7 @@
     if (!n) { lightbox(a.getAttribute('href'), im.alt); return; }
     openConcept(n, im.alt, CPACK ? im.src : null);
   });
-  const DATA_V='202612242215'; // bumped on every update so browsers don't show old data
+  const DATA_V='202612250145'; // bumped on every update so browsers don't show old data
   const load = (f) => cache[f] || (cache[f] = fetch('data/' + f + '?v=' + DATA_V).then(r => {
     if (!r.ok) throw new Error(f + ' ' + r.status);
     return r.json();
@@ -488,7 +488,7 @@
     const f = e.target.closest('.find'); if (!f) return; e.preventDefault();
     if (f.dataset.find === 'hint') {
       const sp = document.createElement('span'); sp.className = 'find-open';
-      sp.innerHTML = 'Like in the game: you have to know the word. In the game you join a server and type the word while the globe spins on the loading screen. On this page you type the same word anywhere. On a phone, the search box listens too.<a class="find-vid" href="https://www.youtube.com/watch?v=cejR71BAY3Q&amp;t=157s" target="_blank" rel="noopener" hidden> Stuck? This video shows the trick ↗</a>';
+      sp.innerHTML = 'Like in the game: you have to know the word. Join a server and type the word while the globe spins on the loading screen.<a class="find-vid" href="https://www.youtube.com/watch?v=cejR71BAY3Q&amp;t=157s" target="_blank" rel="noopener" hidden> Stuck? This video shows the trick ↗</a>';
       f.replaceWith(sp);
       // the video only shows up for people who stay stuck for a while
       setTimeout(() => { const v = sp.querySelector('.find-vid'); if (v && sp.isConnected) v.hidden = false; }, 120000);
@@ -770,6 +770,13 @@
   const dietLabel = (s) => s.playable ? s.diet : 'AI only';
   const flipIcon = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg>';
 
+  // ------------------------------------------------------------------ controls: which key does what (data/controls.json)
+  let CTL = {};
+  const loadCtl = () => load('controls.json').then(d => { CTL = d.controls; }).catch(() => {});
+  const keycaps = t => esc(t).replace(/\[([^\]]+)\]/g, '<kbd>$1</kbd>');
+  const cardCtl = id => { const l = (CTL[id] || []).filter(r => r[4]); return l.length ? `<div class="fc-ctl">${l.map(r => `<span>${keycaps(r[0].replace(/^Hold |, release$|, then.*$|hold | x3/gi, ''))} ${esc(r[4])}</span>`).join('')}</div>` : ''; };
+  const ctlPanel = id => { const l = CTL[id]; return l ? `<h2>Controls</h2><div class="panel scard ctl">${l.map(r => `<div class="ctl-r"><div class="ctl-k">${keycaps(r[0])}</div><div><b>${esc(r[2])}</b>${r[1] ? `<i>${esc(r[1])}</i>` : ''}${r[3] ? `<p>${keycaps(r[3])}</p>` : ''}</div></div>`).join('')}<p class="note">Default keys. Source: <a href="https://www.evrimaquickguide.com" target="_blank" rel="noopener">Evrima Quick Guide</a>, used with permission.</p></div>` : ''; };
+
   function speciesCard(s) {
     const g = s.glance, a = s.aging;
     const c = dietColor(dietOf(s) === 'ai' ? 'ai' : s.diet);
@@ -786,7 +793,7 @@
         <div><span>${s.ability ? 'Ability' : 'Habitat'}</span><b class="cap">${esc(s.ability || s.terrain || '–')}</b></div>
         <div><span>Bite</span><b>${esc(g['Bite'] || '–')}</b></div>
         <div><span>Trot</span><b>${esc(g['Trot'] || '–')} km/h</b></div>
-      </div></div>`;
+      </div>${cardCtl(s.id)}</div>`;
     const mins = t => { const m = /(\d+)h\s*(\d+)m/.exec(t || ''); return m ? +m[1] * 60 + +m[2] : null; };
     const dur = m => m == null ? '–' : (Math.floor(m / 60) ? Math.floor(m / 60) + 'h ' : '') + String(m % 60).padStart(2, '0') + 'm';
     const n0 = v => num(v), f = (v, d) => isFinite(v) ? fmt(v, d) : '–';
@@ -834,7 +841,7 @@
 
   // ------------------------------------------------------------------ home
   function home() {
-    return load('species.json').then(d => {
+    return loadCtl().then(() => load('species.json')).then(d => {
       const n = d.species.length, pl = d.species.filter(s => s.playable).length;
       app._after = () => wireCards(app);
       return `<section class="hero">
@@ -864,7 +871,7 @@
 
   // ------------------------------------------------------------------ dinosaur list
   function dinos() {
-    return load('species.json').then(d => {
+    return loadCtl().then(() => load('species.json')).then(d => {
       app._after = () => wireCards(app);
       return `<h1>All dinosaurs</h1><p class="sub">${d.species.length} species from the game files. Click a card for the full page. Right-click or the strip on the edge flips it to the stats.</p>${dietSections(d.species)}`;
     });
@@ -907,8 +914,72 @@
   const AGE = { prime: { hold: .30, dec: .35, hp: .9, sprint: .9, attack: .95, stamina: .85 }, frail: { hold: .20, dec: .25, hp: .8, sprint: .85, attack: .9, stamina: .8 } };
   const parseHM = (s) => { const m = /(?:(\d+)h)?\s*(?:(\d+)m)?/.exec(s || ''); return m ? (+(m[1] || 0)) * 60 + (+(m[2] || 0)) : 0; };
 
+  // ------------------------------------------------------------------ hits to kill (Advanced view)
+  // b = normal attack, a = alt attack, o = openers used once in the combo: [name, damage of one hit] from our export (0.22.198)
+  const HTK = {
+    allosaurus: { b: ['Bite', 120], a: ['Alt bite', 200], o: [['Claw swipe', 250]] },
+    austroraptor: { b: ['Bite', 40], a: ['Alt attack', 100], o: [] },
+    baryonyx: { b: ['Bite', 150], a: ['Alt bite', 175], o: [['Lunge', 300]] },
+    beipiaosaurus: { b: ['Claw', 30], a: ['Alt claw', 23.33], o: [] },
+    carnotaurus: { b: ['Bite', 150], a: ['Alt bite', 175], o: [['Charge headbutt', 175]] },
+    ceratosaurus: { b: ['Bite', 150], a: ['Alt bite', 200], o: [] },
+    deinosuchus: { b: ['Bite', 500], a: ['Alt bite', 500], o: [] },
+    diabloceratops: { b: ['Bite', 275], a: ['Alt attack', 300], o: [['Sprint flip', 350]] },
+    dilophosaurus: { b: ['Bite', 85], a: ['Alt bite', 125], o: [] },
+    dryosaurus: { b: ['Bite', 20], a: ['Alt attack', 25], o: [] },
+    gallimimus: { b: ['Kick', 70], a: ['Alt kick', 70], o: [] },
+    herrerasaurus: { b: ['Bite', 30], a: ['Alt bite', 50], o: [['Drop attack', 225]] },
+    hypsilophodon: { b: ['Bite', 2], a: null, o: [] },
+    kentrosaurus: { b: ['Bite', 30], a: ['Alt tail', 325], o: [['Power swing', 700]] },
+    maiasaura: { b: ['Bite', 50], a: ['Alt attack', 350], o: [['Sprint stamp', 450]] },
+    omniraptor: { b: ['Bite', 65], a: ['Alt bite', 75], o: [] },
+    oviraptor: { b: ['Bite', 17], a: ['Alt bite', 45], o: [] },
+    pachycephalosaurus: { b: ['Bite', 30], a: ['Alt headbutt', 75], o: [['Charged headbutt', 125]] },
+    pteranodon: { b: ['Bite', 20], a: ['Alt bite', 30], o: [] },
+    stegosaurus: { b: ['Bite', 50], a: ['Alt tail', 700], o: [['Running power swing', 1800]] },
+    tenontosaurus: { b: ['Bite', 35], a: ['Alt claw', 130], o: [['Kick', 250]] },
+    triceratops: { b: ['Bite', 900], a: ['Alt attack', 950], o: [['Sprint flip', 1200], ['Thrash', 2000]] },
+    troodon: { b: ['Bite', 15], a: ['Alt bite', 15], o: [] },
+    tyrannosaurus: { b: ['Bite', 700], a: ['Alt bite', 700], o: [] }
+  };
+  const htkBox = (s) => !s.playable || !HTK[s.id] ? '' : `<h2>Hits to kill</h2><div class="panel scard htk" id="htk">
+      <div class="htk-ctl">
+        <label>${esc(s.name)} <select data-k="me"><option value="adult">Adult</option><option value="prime" selected>Prime 100 %</option><option value="frail">Frail 100 %</option></select></label>
+        <label>Target <select data-k="t"><option value="adult">Adult</option><option value="prime" selected>Prime 100 %</option><option value="frail">Frail 100 %</option></select></label>
+        <label>Where you hit <select data-k="p"><option>Body</option><option>Head</option><option>Neck</option><option>Leg</option><option>Tail base</option></select></label>
+      </div><div class="htk-out"></div>
+      <p class="note">⚠️ Calculated, not tested in game. Direct damage only: HP / (damage x attack power x hit area). Bleed, regen, mutations and diet are not counted, so attacks that bleed can kill sooner. Moves that hit more than once are counted per hit.</p></div>`;
+  function wireHtk(s) {
+    const box = $('#htk'); if (!box) return;
+    Promise.all([load('species.json'), load('page-hit-areas.json')]).then(([sp, ha]) => {
+      const A = HTK[s.id], T = ha.blocks.find(b => b.type === 'table' && b.head && b.head.includes('Head'));
+      const row = (s.blocks.find(b => b.type === 'table' && b.rows.some(r => r[0] === 'Attack power Prime 100 %')) || { rows: [] }).rows.find(r => r[0] === 'Attack power Prime 100 %');
+      const HP = { adult: 'HP / Weight / Blood adult', prime: 'HP Prime 100 %', frail: 'HP Frail 100 %' };
+      const list = sp.species.filter(x => x.playable).map(x => ({ x, r: T.rows.find(r => r[0] === x.name) })).filter(o => o.r);
+      const n = v => !isFinite(v) ? 'No damage' : v > 99 ? '99+' : String(v);
+      const draw = () => {
+        const v = k => box.querySelector(`[data-k="${k}"]`).value;
+        const pw = v('me') === 'prime' ? num(row && row[1]) || 1 : 1, col = T.head.indexOf(v('p'));
+        const best = A.a && A.a[1] > A.b[1] ? A.a : A.b;
+        const heavy = A.o.reduce((m, o) => !m || o[1] > m[1] ? o : m, null);
+        const cols = [A.b, A.a, heavy].filter(Boolean);
+        const body = list.map(({ x, r }) => {
+          const hp = num(x.glance[HP[v('t')]]), m = /x([\d.]+)/.exec(r[col] || ''), area = m ? +m[1] : 1;
+          const hit = d => d * pw * area, need = (h, d) => hit(d) > 0 ? Math.max(0, Math.ceil(h / hit(d) - 1e-9)) : Infinity;
+          let left = hp; const used = [];
+          const op = A.o.slice().sort((p, q) => p[1] - q[1]), one = op.find(o => hit(o[1]) >= hp);
+          (one ? [one] : op).forEach(o => { if (left > 0 && hit(o[1]) > 0) { used.push(o[0]); left -= hit(o[1]); } });
+          if (left > 0) used.push(n(need(left, best[1])) + 'x ' + best[0]);
+          return { hp, h: `<tr><td><a href="#/dino/${x.id}">${esc(x.name)}</a>${area !== 1 ? ` <small>x${area}</small>` : ''}</td><td>${fmt(hp, 0)}</td>${cols.map(c => `<td>${n(need(hp, c[1]))}</td>`).join('')}${A.o.length ? `<td class="htk-c">${hit(1) > 0 ? esc(used.join(' + ')) : 'No damage'}</td>` : ''}</tr>` };
+        }).sort((p, q) => q.hp - p.hp).map(o => o.h).join('');
+        box.querySelector('.htk-out').innerHTML = `<table class="stbl"><thead><tr><th>Target</th><th>HP</th>${cols.map(c => `<th>${esc(c[0])}<br><small>${fmt(c[1] * pw)} dmg</small></th>`).join('')}${A.o.length ? '<th>Combo</th>' : ''}</tr></thead><tbody>${body}</tbody></table>`;
+      };
+      box.addEventListener('change', draw); draw();
+    }).catch(() => { box.querySelector('.htk-out').textContent = 'Could not load the data.'; });
+  }
+
   function dino(id) {
-    return Promise.all([load('species-' + id + '.json'), load('diet.json')]).then(([s, dj]) => { DJ = dj;
+    return Promise.all([load('species-' + id + '.json'), load('diet.json'), loadCtl()]).then(([s, dj]) => { DJ = dj;
       const g = s.glance, det = s.details || {};
       const diet = s.playable ? s.diet : 'AI';
       const tiles = [
@@ -945,6 +1016,7 @@
             ${s.aging ? `<div class="age-row" id="agerow" hidden><span>Time after 100 %:</span><input type="range" id="ar" min="0" max="${Math.ceil(parseHM(s.aging.total) * 0.8)}" value="0" aria-label="Time after 100 %"><b id="av">0m</b><div class="age-bar" id="agebar"></div></div>` : ''}
           </div></div>`;
       if (hasGraphs) h += `<h2>Stats at this growth</h2><div class="panel statpanel"><div class="gstats" id="gstats"></div></div>`;
+      h += ctlPanel(s.id);
       h += simpleView(s, gs);
       const CEXTRA = { maiasaura: ['troodon'] };
       if (CONCEPT.has(s.id)) { const src = `img/concept/${cid(s.id)}.webp`; h += `<details class="cdet"><summary><span>Concept art</span><i>Click to show</i></summary><figure class="concept"><a href="${src}" data-lbox><img src="${CPACK ? '' : `img/concept/t/${cid(s.id)}.webp`}" data-concept="${cid(s.id)}" alt="${esc(s.name)} concept art" loading="lazy"></a><figcaption>Official concept art by Tapwing for Afterthought. © Afterthought. Click to see it bigger. More on the <a href="#/page/concept">Concept art</a> page.</figcaption></figure>`; (CEXTRA[s.id] || []).forEach(n => { h += `<figure class="concept"><a href="img/concept/${n}.webp" data-lbox><img src="${CPACK ? '' : `img/concept/t/${n}.webp`}" data-concept="${n}" alt="${esc(s.name)} concept art" loading="lazy"></a></figure>`; }); h += `</details>`; }
@@ -955,6 +1027,7 @@
 
       // sheet blocks
       const bl = s.blocks.filter((b, i) => !(i < 2 && b.type === 'p'));
+      h += htkBox(s);
       h += blocks(bl);
 
       // details table
@@ -983,6 +1056,7 @@
           document.querySelectorAll('#modeseg button').forEach(x => x.classList.toggle('on', x === b));
         }));
         if (hasGraphs) { wireSlider(gs, s.aging); wireSil(s.id); if (s.playable) wirePic(); }
+        wireHtk(s);
         if (!hasGraphs) return;
         let drawn = false;
         const show = (t) => {
@@ -1701,7 +1775,7 @@ AE Plug and Play BIOS Extension v1.0A   Copyright (C) AE Software, Inc.
   (function () {
     const K = 'OLYMPUS', P = 'OCk1Lj84NiY/NSw+MTY9';
     const dec = s => [...atob(s)].map((c, i) => String.fromCharCode(c.charCodeAt(0) ^ K.charCodeAt(i % K.length))).join('');
-    let buf = '', open = false;
+    let open = false;
     const ls = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
     const tbtn = document.getElementById('aeToggle');
     let globeSet = false;
@@ -1816,7 +1890,7 @@ AE Plug and Play BIOS Extension v1.0A   Copyright (C) AE Software, Inc.
       return `<h1>Password attempts</h1>
         <p class="sub">Make sure to test with and without caps<br>Like this: LORE … lore … Lore</p>
         <p><b>Note:</b></p><ul><li>May be different for each person</li><li>Was shown to be 4 digits (potentially 5) (Wrong, this was only for his showcase)</li></ul>
-        <p><b>How to access Password Screen:</b></p><ul><li>type apollo when loading into a server while the globe is spinning</li><li>on this site: type apollo anywhere, then try these in the password box</li></ul>
+        <p><b>How to access Password Screen:</b></p><ul><li>type apollo when loading into a server while the globe is spinning</li><li>on this site it works the same: press JOIN AE SERVER on the lore page, connect, and type it while the globe is spinning</li></ul>
         <p><b>Not Done:</b> <span class="cnt">${todo.length}</span></p><ul class="todo">${todo.map(x => `<li>${esc(x.t)}</li>`).join('') || '<li><i>Nothing left. You tried them all.</i></li>'}</ul>
         <p><b>Done:</b> <span class="cnt">${done.length}/${items.length}</span></p><ul class="done">${done.map(x => `<li class="${x.win ? 'win' : ''}">${esc(x.t)} <small>${esc(x.r)}</small></li>`).join('') || '<li><i>Nothing yet.</i></li>'}</ul>
         <p class="line">—-------------------------------</p>`;
@@ -2187,7 +2261,7 @@ AE Plug and Play BIOS Extension v1.0A   Copyright (C) AE Software, Inc.
         }
         tries++;
         sfx('off', 0.35); pre.textContent += 'Password: ' + shown + '\n> ACCESS DENIED\n' + (g ? '  ' + guessMsg(v, g) + '\n' : '');
-        if (tries === 4) pre.textContent += '  HINT: in the Archive 7 row, look for the entry that is not footage\n';
+        if (tries === 4) pre.textContent += '  HINT: click Archive 7 in the lore and open the document. One entry there is damaged\n';
         pre.scrollTop = pre.scrollHeight; inp.focus();
       });
       if (opts && opts.full) { o.classList.add('full'); box.classList.add('full'); }
@@ -2222,7 +2296,7 @@ AE Plug and Play BIOS Extension v1.0A   Copyright (C) AE Software, Inc.
       for (let i = 0; i < 260; i++) { c.fillStyle = `rgba(230,230,235,${0.05 + r() * 0.25})`; const s = r() < 0.9 ? 1 : 2 + r() * 2; c.fillRect(r() * w, r() * h, s, s); }
       const v = c.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.3, w / 2, h / 2, Math.max(w, h) * 0.75); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.55)'); c.fillStyle = v; c.fillRect(0, 0, w, h);
     }
-    function joinServer(jo) {
+    function joinServer() {
       if (open || document.querySelector('.aejoin')) return;
       const j = document.createElement('div'); j.className = 'aejoin';
       const hx = t => String(t).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
@@ -2286,8 +2360,6 @@ AE Plug and Play BIOS Extension v1.0A   Copyright (C) AE Software, Inc.
       j.querySelector('.aj-filter').addEventListener('input', rows);
       j.querySelector('.aj-back').addEventListener('click', () => { sfx('cancel', 0.25); close(); });
       j.querySelector('.aj-refresh').addEventListener('click', () => { if (stage !== 'list') return; sfx('click', 0.35); scan(() => LIST.forEach(s => { if (s.ping < 900) s.ping = Math.max(5, s.ping + Math.round(Math.random() * 20 - 10)); })); });
-      // typing apollo anywhere on the site = typing it on the loading screen: go straight to the globe and boot
-      if (jo && jo.direct) setTimeout(() => { loading(); later(boot, 900); }, 0);
       function connecting() {
         stage = 'connecting'; dialog('<b>Connecting...</b><div class="aj-sq"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>');
         later(loading, 1800);
@@ -2334,7 +2406,7 @@ AE Plug and Play BIOS Extension v1.0A   Copyright (C) AE Software, Inc.
             later(() => { close(); term({ green: true, full: true, first }); if (first) setTimeout(() => setTheme(true), 800); }, 700);
           } else {
             tries++; sfx('off', 0.3); const g = guessOf(v); f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake');
-            const HINTS = ['HINT: the community kept a list of every guess. It is filed in Archive 7. Look for it in the lore.', 'HINT: in the Archive 7 row, look for the one entry that is not footage. The answer hides among the community guesses.'];
+            const HINTS = ['HINT: the community kept a list of every guess. It is filed in Archive 7. Look for it in the lore.', 'HINT: click Archive 7 in the lore and open the document. One entry there is damaged. The answer hides among the community guesses.'];
             // like the game: just the red error; our hints only after about 5 wrong tries
             er.textContent = 'ERROR: Incorrect Password' + (tries >= 5 ? '\n' + (g ? guessMsg(v, g).split('\n')[0] + '\n' : '') + HINTS[Math.min(tries - 4, HINTS.length) - 1] : '');
           }
@@ -2347,14 +2419,6 @@ AE Plug and Play BIOS Extension v1.0A   Copyright (C) AE Software, Inc.
       document.addEventListener('keydown', key, true);
     }
     document.addEventListener('click', e => { if (e.target.closest('.ae-join')) joinServer(); });
-    document.addEventListener('keydown', e => {
-      const t = e.target;
-      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
-      if (e.key.length !== 1) return;
-      buf = (buf + e.key.toLowerCase()).slice(-6);
-      if (buf === 'apollo') { buf = ''; joinServer({ direct: true }); }
-    });
-    q.addEventListener('input', () => { if (q.value.trim().toLowerCase() === 'apollo') { q.value = ''; res.hidden = true; q.blur(); joinServer({ direct: true }); } });
   })();
 
   route();

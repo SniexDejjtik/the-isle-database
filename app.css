@@ -1745,3 +1745,25 @@ html:has(.aejoin), html:has(.aeterm-box.green.full) { overflow: hidden !importan
 .aeterm-box.green .aeterm-in.g-ghost input { width: 100%; font-size: 16px; direction: ltr; text-align: left; }
 /* on a phone the folder entries are already printed by DIR / CLEAR, so the help panel keeps only the commands */
 @media (max-width: 640px) { .aeterm-box.green .g-help .g-hent { display: none; } }
+/* hits to kill table (Advanced view) */
+.htk-ctl { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 0 0 10px; }
+.htk-ctl label { color: var(--muted); font-size: 14px; }
+.htk-ctl select { background: #0d1518; color: var(--text); border: 1px solid var(--gline); padding: 7px 8px; font: 15px var(--body); margin-left: 4px; }
+.htk-out { overflow-x: auto; }
+.htk th small { font-size: 10px; text-transform: none; white-space: nowrap; }
+.htk td small { color: var(--muted); font-weight: 400; }
+.htk-c { min-width: 150px; }
+/* controls: keycaps on the cards and on the dinosaur page */
+kbd { display: inline-block; font: 600 12px/1.4 var(--body); color: #e6f7f9; background: #22333a; border: 1px solid rgba(143,230,242,.3); border-bottom-width: 2px; border-radius: 4px; padding: 1px 6px; white-space: nowrap; }
+.ctl { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 0 26px; }
+.ctl-r { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 12px; padding: 9px 0; border-bottom: 1px solid rgba(143,230,242,.12); font-size: 15px; }
+.ctl-k { color: var(--muted); font-size: 13px; line-height: 1.9; }
+.ctl-r i { font-style: normal; font-size: 12px; color: #8fe6f2; margin-left: 8px; }
+.ctl-r p { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
+.ctl > .note { grid-column: 1 / -1; margin: 10px 0 0; }
+@media (max-width: 640px) { .ctl { grid-template-columns: minmax(0, 1fr); } .ctl-r { grid-template-columns: 112px minmax(0, 1fr); } }
+.fc-ctl { display: flex; flex-wrap: wrap; gap: 3px 9px; padding: 6px 10px 8px; font-size: 12px; color: var(--muted); }
+.fc-ctl span { white-space: nowrap; }
+.fc-ctl kbd { font-size: 10px; padding: 0 4px; }
+.fc { height: 465px; }
+@media (max-width: 640px) { .grid .fc:not(.flip) { height: 410px; } }
