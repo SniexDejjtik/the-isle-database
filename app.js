@@ -208,16 +208,16 @@
   const warmed = {};
   function warm(id) {
     if (!id || warmed[id]) return; warmed[id] = 1;
-    load('species-' + id + '.json').then(s => { if (s && s.img) { const im = new Image(); im.decoding = 'async'; im.src = s.img.replace('.webp', '-adult.webp'); } }).catch(() => {});
+    load('species-' + id + '.json', 1).then(s => { if (s && s.img) { const im = new Image(); im.decoding = 'async'; im.src = s.img.replace('.webp', '-adult.webp'); } }).catch(() => {});
   }
   const warmFrom = (e) => { const a = e.target.closest && e.target.closest('a[href^="#/dino/"]'); if (a) warm(a.getAttribute('href').split('/')[2]); };
   ['mouseover', 'touchstart', 'focusin'].forEach(ev => document.addEventListener(ev, warmFrom, { passive: true }));
   // after the first page is shown, quietly fetch every species file one by one so later pages open at once
   function warmAll() {
-    load('species.json').then(list => {
+    load('species.json', 1).then(list => {
       const ids = (Array.isArray(list) ? list : list.species || []).map(s => s.id);
       const idle = window.requestIdleCallback || ((f) => setTimeout(f, 200));
-      const next = () => { const id = ids.shift(); if (!id) return; const had = warmed[id]; warm(id); if (had) return next(); load('species-' + id + '.json').catch(() => {}).then(() => idle(next)); };
+      const next = () => { const id = ids.shift(); if (!id) return; const had = warmed[id]; warm(id); if (had) return next(); load('species-' + id + '.json', 1).catch(() => {}).then(() => idle(next)); };
       idle(next);
     }).catch(() => {});
   }
@@ -230,11 +230,38 @@
     if (!n) { lightbox(a.getAttribute('href'), im.alt); return; }
     openConcept(n, im.alt, CPACK ? im.src : null);
   });
-  const DATA_V='202612251500'; // bumped on every update so browsers don't show old data
-  const load = (f) => cache[f] || (cache[f] = fetch('data/' + f + '?v=' + DATA_V).then(r => {
-    if (!r.ok) throw new Error(f + ' ' + r.status);
-    return r.json();
-  }));
+  const DATA_V='202612251510'; // bumped on every update so browsers don't show old data
+  // every file reports how much of it has really arrived, the AE loading screen shows it (bg = quiet background loading, not listed)
+  const LD = { st: {}, list: null, raf: 0 };
+  const load = (f, bg) => {
+    if (LD.list && !bg && !LD.list.includes(f)) { LD.list.push(f); ldDraw(); }
+    if (cache[f]) return cache[f];
+    const s = LD.st[f] = { n: 0, ok: 0 };
+    return (cache[f] = fetch('data/' + f + '?v=' + DATA_V).then(r => {
+      if (!r.ok) throw new Error(f + ' ' + r.status);
+      if (!r.body || !r.body.getReader) return r.json();
+      const rd = r.body.getReader(), parts = [];
+      const pump = () => rd.read().then(x => {
+        if (x.done) return new Response(new Blob(parts)).json();
+        parts.push(x.value); s.n += x.value.length; ldDraw(); return pump();
+      });
+      return pump();
+    }).then(d => { s.ok = 1; ldDraw(); return d; }));
+  };
+  const LDN = { 'species.json': 'Species index', 'controls.json': 'Control profiles', 'diet.json': 'Diet records', 'map.json': 'Gateway survey', 'map-tiles.json': 'Map imagery',
+    'page-lore.json': 'Recovered lore files', 'page-concept.json': 'Concept archive', 'page-upcoming.json': 'Upcoming specimens', 'page-animals.json': 'AI animal records' };
+  const ldName = f => LDN[f] || f.replace('.json', '').replace(/^species-/, 'Specimen file: ').replace(/^page-/, 'Data file: ').replace(/-/g, ' ');
+  const ldSize = n => n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+  function ldDraw() {
+    if (LD.raf) return;
+    LD.raf = requestAnimationFrame(() => {
+      LD.raf = 0;
+      const box = app.querySelector('.aeload-files'); if (!box || !LD.list) return;
+      box.innerHTML = LD.list.map(f => { const s = LD.st[f] || { n: 0, ok: 1 };
+        return `<div><span>${esc(ldName(f))}</span><i></i>${s.n ? `<small>${ldSize(s.n)}</small>` : ''}<b class="${s.ok ? 'ok' : ''}">${s.ok ? '[OK]' : s.n ? '[RECEIVING]' : '[WAITING]'}</b></div>`; }).join('');
+    });
+  }
+  const LDHTML = '<div class="aeload"><div class="aeload-globe" aria-hidden="true"></div><div class="aeload-t" role="status">APOLLO ENGINEERING<span>Retrieving data from the archive</span></div><div class="aeload-bar" aria-hidden="true"><i></i></div><div class="aeload-files" aria-hidden="true"></div></div>';
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const num = (s) => { if (s == null) return NaN; const t = String(s).replace(/,/g, '').replace(/%/g, '').trim(); return t === '' ? NaN : Number(t); };
   const isNum = (s) => /^-?[\d,]+(\.\d+)?( ?%)?$/.test(String(s).trim());
@@ -570,7 +597,7 @@
   $('#menuBtn').addEventListener('click', () => $('#side').classList.toggle('open'));
 
   window.SPDIET = {};
-  load('species.json').then(d => {
+  load('species.json', 1).then(d => {
     d.species.forEach(s => { window.SPDIET[s.name] = s.playable ? dietClass(s.diet) : 'ai'; });
     const groups = [['carnivore', 'Carnivores'], ['herbivore', 'Herbivores'], ['omnivore', 'Omnivores'], ['ai', 'AI only']];
     $('#navDinos').innerHTML = groups.map(([k, label]) => {
@@ -704,6 +731,8 @@
     setActive();
     app.classList.remove('wide');
     window.scrollTo(0, 0);
+    const run = route._run = (route._run || 0) + 1; // a slow page must not overwrite the one opened after it
+    LD.list = [];
     let p;
     if (!parts.length) p = home();
     else if (parts[0] === 'dinos') p = dinos();
@@ -717,7 +746,12 @@
     if (parts[0] === 'page' && parts[1] === 'lore' && window.__aeGlobe) window.__aeGlobe();
     clearTimeout(route._vt);
     if (parts[0] === 'page' && parts[1] === 'lore') route._vt = setTimeout(() => { const l = document.querySelector('.aehint-l'); if (l) l.classList.add('show'); }, 120000);
+    // the loading screen only shows when the data is not here almost at once
+    clearTimeout(route._lt);
+    route._lt = setTimeout(() => { if (!app.querySelector('.aeload')) app.innerHTML = LDHTML; ldDraw(); }, 180);
     p.then(html => {
+      if (run !== route._run) return;
+      clearTimeout(route._lt); LD.list = null;
       app.innerHTML = iconize(html);
       wireTables(app);
       wireMapZoom(app);
@@ -728,7 +762,7 @@
       if (!route._warm) { route._warm = 1; setTimeout(warmAll, 1500); }
       const b = params.get('b');
       if (b) { const el = document.getElementById('b' + b); if (el) { el.scrollIntoView({ block: 'start' }); window.scrollBy(0, -70); el.classList.add('hl'); } }
-    }).catch(err => { app.innerHTML = `<h1>Could not load</h1><p class="note">${esc(err.message)}</p>`; });
+    }).catch(err => { if (run !== route._run) return; clearTimeout(route._lt); LD.list = null; app.innerHTML = `<h1>Could not load</h1><p class="note">${esc(err.message)}</p>`; });
   }
   // own Back: the page runs inside a frame where the browser history is not reliable
   const navStack = [location.hash || '#/'];
