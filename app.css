@@ -1788,3 +1788,13 @@ body:has(.aeload) .ae-globe { display: none !important; }
 @keyframes aeloadPulse { 50% { opacity: .65; } }
 @keyframes aeloadBlink { 50% { opacity: 0; } }
 @keyframes aeloadSweep { from { transform: translateX(-110%); } to { transform: translateX(300%); } }
+
+/* login screen: hint box on its own place (bottom of the screen, on phones above the globe so the keyboard does not cover it) */
+.aj-hint { position: absolute; left: 50%; bottom: 7%; transform: translateX(-50%); width: min(560px, 86vw); box-sizing: border-box; padding: 10px 14px; border: 1px solid #1f63e0; background: rgba(4,10,22,.88); color: #9cc2ff; font: clamp(12px, 1.7vh, 17px)/1.45 'AE Boot', 'Segoe UI', sans-serif; letter-spacing: .04em; text-align: center; opacity: 0; visibility: hidden; transition: opacity .5s, visibility .5s; z-index: 3; pointer-events: none; }
+.aj-hint.on { opacity: 1; visibility: visible; }
+.aj-hint b { display: block; margin-bottom: 3px; color: #e8b84a; letter-spacing: .12em; }
+@media (max-width: 760px) {
+  .aj-hint { bottom: calc(54% + var(--g) / 2 + 16px); }
+  .aj-load.pw .aj-msg { display: none; }
+}
+@media (max-width: 640px) { .aj-pw { top: calc(46% + var(--g) / 2 + 14px); bottom: auto; } }

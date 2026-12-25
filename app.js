@@ -230,7 +230,7 @@
     if (!n) { lightbox(a.getAttribute('href'), im.alt); return; }
     openConcept(n, im.alt, CPACK ? im.src : null);
   });
-  const DATA_V='202612251515'; // bumped on every update so browsers don't show old data
+  const DATA_V='202612251600'; // bumped on every update so browsers don't show old data
   // every file reports how much of it has really arrived, the AE loading screen shows it (bg = quiet background loading, not listed)
   const LD = { st: {}, list: null, raf: 0 };
   const load = (f, bg) => {
@@ -2408,10 +2408,14 @@ AE Plug and Play BIOS Extension v1.0A   Copyright (C) AE Software, Inc.
         k.addEventListener('input', () => { const v = k.value.toLowerCase(); k.value = ''; for (const ch of v) typed(ch); });
         // like in the game you only have a short time before it loads you in
         // like in the game: about 20 s on the globe, then the server kicks you (it runs on a whitelist)
-        later(() => { if (stage !== 'loading') return; stage = 'done'; const kk = j.querySelector('.aj-key'); if (kk) { kk.blur(); kk.remove(); } const tp = j.querySelector('.aj-tap'); if (tp) tp.remove();
+        later(() => { if (stage === 'loading') kick('Access Denied. This server operates on a whitelist and the provided SteamID<br>7656119&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226; is not included.'); }, 20000);
+      }
+      // the "Client Disconnected" box, with the reason the server gives
+      function kick(why) {
+        stage = 'done'; const kk = j.querySelector('.aj-key'); if (kk) { kk.blur(); kk.remove(); } const tp = j.querySelector('.aj-tap'); if (tp) tp.remove();
           sfx('off', 0.3); const dc = document.createElement('div'); dc.className = 'aj-dc';
-          dc.innerHTML = '<div class="aj-dc-box"><svg class="aj-dc-ic" viewBox="0 0 100 90" aria-hidden="true"><path d="M50 7 L94 83 H6 Z" fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="round"/><path d="M50 32 V58" stroke="currentColor" stroke-width="9" stroke-linecap="round"/><circle cx="50" cy="71" r="5" fill="currentColor"/></svg><h3>Client Disconnected</h3><p>Access Denied. This server operates on a whitelist and the provided SteamID<br>7656119&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226; is not included.</p><button type="button" class="aj-dc-x">Close</button></div>';
-          j.querySelector('.aj-load').appendChild(dc); const bx = dc.querySelector('.aj-dc-x'); bx.focus(); bx.addEventListener('click', e => { e.stopPropagation(); sfx('click', 0.4); close(); }); }, 20000);
+          dc.innerHTML = '<div class="aj-dc-box"><svg class="aj-dc-ic" viewBox="0 0 100 90" aria-hidden="true"><path d="M50 7 L94 83 H6 Z" fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="round"/><path d="M50 32 V58" stroke="currentColor" stroke-width="9" stroke-linecap="round"/><circle cx="50" cy="71" r="5" fill="currentColor"/></svg><h3>Client Disconnected</h3><p>' + why + '</p><button type="button" class="aj-dc-x">Close</button></div>';
+          j.querySelector('.aj-load').appendChild(dc); const bx = dc.querySelector('.aj-dc-x'); bx.focus(); bx.addEventListener('click', e => { e.stopPropagation(); sfx('click', 0.4); close(); });
       }
       function typed(ch) {
         if (stage !== 'loading') return; sfx('type', 0.2);
@@ -2426,23 +2430,33 @@ AE Plug and Play BIOS Extension v1.0A   Copyright (C) AE Software, Inc.
         let i = 0; const step = () => { if (!j.isConnected) return; if (i < L.length) { pre.insertAdjacentHTML('beforeend', L[i++] + '\n'); if (L[i - 1]) sfx('type', 0.15); later(step, 110); } else later(askPw, 900); }; step();
       }
       function askPw() {
-        stage = 'pw'; j.querySelector('.aj-boot').textContent = '';
+        stage = 'pw'; j.querySelector('.aj-boot').textContent = ''; j.querySelector('.aj-load').classList.add('pw');
         const f = document.createElement('form'); f.className = 'aj-pw'; f.setAttribute('autocomplete', 'off');
         f.innerHTML = '<label>Please enter your password to continue.</label><input type="password" placeholder="enter password" spellcheck="false" autocapitalize="off" aria-label="Password"><div class="aj-err"></div>';
         j.querySelector('.aj-load').appendChild(f);
         const pi = f.querySelector('input'), er = f.querySelector('.aj-err'); pi.focus();
+        // 20 s without typing anything and the server drops the connection
+        let idleT = 0;
+        const alive = () => { clearTimeout(idleT); idleT = setTimeout(() => { if (stage === 'pw' && j.isConnected) { pi.blur(); f.remove(); kick('Connection timed out. No input was received for 20 seconds, so the server closed the session.'); } }, 20000); };
+        alive(); pi.addEventListener('input', alive); pi.addEventListener('keydown', alive);
+        // hints: a separate box away from the password. Two per connection, 5 s each, then quiet until the player connects again
+        const hb = document.createElement('div'); hb.className = 'aj-hint'; hb.setAttribute('role', 'status'); j.querySelector('.aj-load').appendChild(hb);
+        const HINTS = ['The community kept a list of every guess. Find Archive 7 in the lore.', 'Open the Archive 7 document. One entry in the list of guesses is damaged.'];
+        let hintT = 0;
+        const hint = n => { hb.innerHTML = `<b>HINT ${n}/${HINTS.length}</b>${hx(HINTS[n - 1])}`; hb.classList.add('on'); clearTimeout(hintT); hintT = setTimeout(() => hb.classList.remove('on'), 5000); };
         pi.addEventListener('keydown', e => { if (!e.repeat && (e.key.length === 1 || e.key === 'Backspace' || e.key === 'Enter')) sfx('type', 0.25); });
         f.addEventListener('submit', ev => {
           ev.preventDefault(); const v = pi.value.trim().toLowerCase().replace(/\s+/g, ' '); pi.value = ''; if (!v) return;
+          alive();
           if (v === dec(P)) {
-            stage = 'in'; sfx('press', 0.35); er.textContent = ''; f.classList.add('ok');
+            stage = 'in'; hb.classList.remove('on'); sfx('press', 0.35); er.textContent = ''; f.classList.add('ok');
             const first = ls.get(AEK) !== '1'; ls.set(AEK, '1'); setTimeout(refreshSheet, 0); if (tbtn) tbtn.hidden = false;
             later(() => { close(); term({ green: true, full: true, first }); if (first) setTimeout(() => setTheme(true), 800); }, 700);
           } else {
-            tries++; sfx('off', 0.3); const g = guessOf(v); f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake');
-            const HINTS = ['HINT: the community kept a list of every guess. It is filed in Archive 7. Look for it in the lore.', 'HINT: click Archive 7 in the lore and open the document. One entry there is damaged. The answer hides among the community guesses.'];
-            // like the game: just the red error; our hints only after about 5 wrong tries
-            er.textContent = 'ERROR: Incorrect Password' + (tries >= 5 ? '\n' + (g ? guessMsg(v, g).split('\n')[0] + '\n' : '') + HINTS[Math.min(tries - 4, HINTS.length) - 1] : '');
+            const n = ++tries; sfx('off', 0.3); const g = guessOf(v); f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake');
+            // like the game: just the red error. A known community guess gets its reaction from the 4th try on
+            er.textContent = 'ERROR: Incorrect Password' + (n >= 4 && g ? '\n' + guessMsg(v, g).split('\n')[0] : '');
+            if (n === 4 || n === 8) hint(n / 4);
           }
         });
       }
