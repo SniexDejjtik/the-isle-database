@@ -1,0 +1,28 @@
+The Isle Database - Copyright (c) 2026 Sniex. All rights reserved.
+
+This is a fan made project for The Isle Evrima, made for fun. It is mainly for
+me, my friends and anyone who wants to learn how the game really works.
+
+You may:
+- use the site and share the link with your friends
+- show the site in your own videos and streams, or link to it
+- read the source code to learn how it works
+- use single numbers or facts from the site in your own guides or posts,
+  as long as you mention "The Isle Database by Sniex"
+
+You may NOT, without my permission:
+- copy, re-host or mirror the site, its code, its data files or its texts
+  on other websites, apps, bots or projects
+- publish modified versions or forks of it
+- take larger parts of the data (whole tables, whole pages, the tools) into
+  another project
+- sell it or use it commercially
+
+Want to use something from it, help with it or build on it?
+Just ask me on Discord (sni.ex) - I'm happy to talk about it.
+
+Not covered by this licence:
+- The Isle, its game files, graphics, icons, sounds and logos belong to
+  Afterthought. This project is not affiliated with Afterthought.
+- Community documents, screenshots and credited content shown on the site
+  belong to their authors and are used with their permission.
